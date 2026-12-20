@@ -1,3 +1,4 @@
+import { Picker } from "./Controls";
 import { useState } from "react";
 import { shuffle, type Session } from "./practice";
 import type { Lang, T } from "./model";
@@ -57,7 +58,53 @@ think thought thought думать
 understand understood understood понимать
 wear wore worn носить
 win won won выигрывать
-write wrote written писать`,
+write wrote written писать
+arise arose arisen возникать
+awake awoke awoken просыпаться
+bear bore borne/born нести
+beat beat beaten бить
+bend bent bent сгибать
+bet bet bet спорить
+bind bound bound связывать
+bite bit bitten кусать
+bleed bled bled кровоточить
+blow blew blown дуть
+burn burnt/burned burnt/burned гореть
+cast cast cast бросать
+deal dealt dealt распределять
+dig dug dug копать
+dream dreamt/dreamed dreamt/dreamed мечтать
+feed fed fed кормить
+fight fought fought сражаться
+forgive forgave forgiven прощать
+freeze froze frozen замерзать
+hang hung hung висеть
+hide hid hidden прятать
+hit hit hit ударять
+hold held held держать
+hurt hurt hurt ранить
+lay laid laid класть
+lead led led вести
+lend lent lent одалживать
+let let let позволять
+lie lay lain лежать
+ride rode ridden ездить
+ring rang rung звонить
+rise rose risen подниматься
+sell sold sold продавать
+shake shook shaken трясти
+shine shone/shined shone/shined сиять
+shoot shot shot стрелять
+show showed shown/showed показывать
+shut shut shut закрывать
+spend spent spent тратить
+stand stood stood стоять
+steal stole stolen красть
+stick stuck stuck приклеивать
+strike struck struck ударять
+throw threw thrown бросать
+wake woke/waked woken/waked просыпаться
+withdraw withdrew withdrawn отзывать`,
   es: `ser soy fui быть
 estar estoy estuve находиться
 ir voy fui идти
@@ -135,13 +182,12 @@ export function Verbs({
         {t("Неправильные глаголы", "Irregular verbs")} · {list.length}
       </h2>
       <div className="row wrap">
-        <select value={form} onChange={(e) => pick(+e.target.value)}>
-          {[1, 2].map((n) => (
-            <option value={n} key={n}>
-              {labels[n]}
-            </option>
-          ))}
-        </select>
+        <Picker
+          label={t("Форма глагола", "Verb form")}
+          value={form}
+          options={[1, 2].map((n) => [n, labels[n]])}
+          change={(v) => pick(+v)}
+        />
         <button className="primary" onClick={drill}>
           {t("Тренировать", "Practice")} · 10
         </button>

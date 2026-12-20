@@ -1,6 +1,13 @@
+import { SelectionTools } from "./Selection";
+import { Picker, Feedback } from "./Controls";
+import { notify } from "./feedback";
+import { MotionConfig, motion } from "motion/react";
+import { exportData } from "./Dictionary";
+import { reminderDue, type Book } from "./model";
 import { Preferences } from "./Preferences";
-import { dailyWords, levels } from "./model";
-import { Verbs } from "./Verbs";
+import { dailyWords } from "./model";
+import { Courses } from "./Courses";
+import { ReportCard } from "./ReportCard";
 import { XP } from "./model";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -8,15 +15,12 @@ import {
   BookOpen,
   BookMarked,
   ChartNoAxesColumn,
-  CheckCircle2,
-  ChevronDown,
+  HardDriveDownload,
   Dumbbell,
   House,
   Moon,
-  Play,
   Settings,
   Sun,
-  ChevronRight,
 } from "lucide-react";
 import "@fontsource-variable/manrope/index.css";
 import "./styles.css";
@@ -39,9 +43,9 @@ import { Dashboard, Modes, Sets, Week } from "./Dashboard";
 import { Backup, Dictionary, SetSelect } from "./Dictionary";
 import { Reading } from "./Reading";
 import { Quiz } from "./Quiz";
-import { practice, grammar, type Session } from "./practice";
-import { Modal } from "./ui";
-import { courses, type Lesson } from "./lessons";
+import { practice, type Session } from "./practice";
+import { Voice, Modal } from "./ui";
+
 let previous: string | null = null;
 function load() {
   try {
@@ -54,7 +58,7 @@ function load() {
 const stored = load();
 function App() {
   const [data, set] = useState<Data>(stored ?? initial),
-    [page, show] = useState(data.prefs.start),
+    [page, show] = useState(data[data.lang].prefs.start),
     [deck, change] = useState("");
   const [settings, config] = useState(false),
     [session, run] = useState<Session>(),
@@ -62,24 +66,28 @@ function App() {
   const [limit, size] = useState(10),
     [review, only] = useState(false),
     [revision, reload] = useState(0);
-  const t: T = (ru, en) => (data.english ? en : ru);
+  const t: T = (ru, en) => (b.english ? en : ru);
   const lang = data.lang,
     b = data[lang];
   useEffect(() => {
     document.documentElement.lang = t("ru", "en");
-    document.documentElement.className = data.light ? "light" : "";
-    document.documentElement.style.fontSize =
-      (15 * data.prefs.font) / 100 + "px";
-    document.documentElement.classList.toggle("compact", data.prefs.compact);
-    document.documentElement.classList.toggle("still", data.prefs.still);
-  }, [data.light, data.english, data.prefs]);
+    document.documentElement.className = b.light ? "light" : "";
+    document.documentElement.style.fontSize = (15 * b.prefs.font) / 100 + "px";
+    document.documentElement.classList.toggle("compact", b.prefs.compact);
+    document.documentElement.classList.toggle("still", b.prefs.still);
+  }, [b.light, b.english, b.prefs]);
   useEffect(() => {
     const timer = setInterval(() => reload((n) => n + 1), 30000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    if (stored && (previous === null || JSON.parse(previous).version === 1))
+      update(stored);
+  }, []);
   if (!stored)
     return (
       <main>
+        <Feedback t={t} />
         Не удалось прочитать словарь. Проверь доступ к хранилищу. / Could not
         read dictionary. Check storage access.
         <Backup
@@ -100,7 +108,7 @@ function App() {
   function update(next: Data) {
     try {
       if (localStorage.getItem(storageKey) !== previous) {
-        alert(
+        notify(
           t(
             "Данные изменены в другой вкладке. Обнови страницу.",
             "Data changed in another tab. Reload the page.",
@@ -114,7 +122,7 @@ function App() {
       set(next);
       return true;
     } catch {
-      alert(
+      notify(
         t(
           "Не удалось записать изменения. Проверь свободное место и скачай копию.",
           "Could not save. Check free space and export a backup.",
@@ -152,288 +160,314 @@ function App() {
     run(s);
   }
   return (
-    <>
-      <header>
-        <div className="bar">
-          <button className="brand" onClick={() => nav(0)}>
-            <img src="./voca.svg" width={38} alt="" />
-            Voca
-          </button>
-          <nav>
-            {titles.map((s, i) => {
-              const Icon = [
-                House,
-                BookMarked,
-                Dumbbell,
-                BookOpen,
-                ChartNoAxesColumn,
-              ][i];
-              return (
-                <button
-                  key={i}
-                  className={i === page ? "active" : ""}
-                  onClick={() => nav(i)}
-                >
-                  <Icon size={19} />
-                  {s}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="row tools">
-            <label className="language">
-              <span>{lang === "en" ? "🇬🇧" : "🇪🇸"}</span>
-              <b>
-                {lang === "en"
-                  ? t("Английский", "English")
-                  : t("Испанский", "Spanish")}
-              </b>
-              <ChevronDown size={16} />
-              <select
-                aria-label={t("Изучаемый язык", "Study language")}
+    <MotionConfig reducedMotion={b.prefs.still ? "always" : "user"}>
+      <Voice value={b.prefs.voice}>
+        <Feedback t={t} />
+        <header>
+          <div className="bar">
+            <button className="brand" onClick={() => nav(0)}>
+              <img src="./voca.svg" width={38} alt="" />
+              Voca
+            </button>
+            <nav>
+              {titles.map((s, i) => {
+                const Icon = [
+                  House,
+                  BookMarked,
+                  Dumbbell,
+                  BookOpen,
+                  ChartNoAxesColumn,
+                ][i];
+                return (
+                  <button
+                    key={i}
+                    className={i === page ? "active" : ""}
+                    aria-current={i === page ? "page" : undefined}
+                    onClick={() => nav(i)}
+                  >
+                    {i === page && (
+                      <motion.span
+                        layoutId="tab"
+                        className="tabLine"
+                        transition={{
+                          type: "spring",
+                          stiffness: 390,
+                          damping: 32,
+                        }}
+                      />
+                    )}
+                    <Icon size={19} />
+                    {s}
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="row tools">
+              <Picker
+                label={t("Изучаемый язык", "Study language")}
                 value={lang}
-                onChange={(e) => {
-                  if (update({ ...data, lang: e.target.value as Data["lang"] }))
-                    nav(page);
+                options={languages.map((l) => [
+                  l,
+                  l === "en"
+                    ? t("🇬🇧 Английский", "🇬🇧 English")
+                    : t("🇪🇸 Испанский", "🇪🇸 Spanish"),
+                ])}
+                change={(v) => {
+                  const l = v as Data["lang"];
+                  if (update({ ...data, lang: l })) {
+                    size(10);
+                    nav(data[l].prefs.start);
+                  }
                 }}
+                trigger={
+                  <>
+                    <span>{lang === "en" ? "🇬🇧" : "🇪🇸"}</span>
+                    <b>
+                      {lang === "en"
+                        ? t("Английский", "English")
+                        : t("Испанский", "Spanish")}
+                    </b>
+                  </>
+                }
+              />
+              <button
+                title={t("Сменить тему", "Switch theme")}
+                className="icon"
+                onClick={() => p.save({ ...b, light: !b.light })}
               >
-                {languages.map((v) => (
-                  <option key={v} value={v}>
-                    {v === "en"
-                      ? t("Английский", "English")
-                      : t("Испанский", "Spanish")}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              title={t("Сменить тему", "Switch theme")}
-              className="icon"
-              onClick={() => update({ ...data, light: !data.light })}
-            >
-              {data.light ? <Moon /> : <Sun />}
-            </button>
-            <button
-              className="icon"
-              title={t("Настройки", "Settings")}
-              onClick={() => config(true)}
-            >
-              <Settings />
-            </button>
+                {b.light ? <Moon /> : <Sun />}
+              </button>
+              <button
+                className="icon"
+                title={t("Настройки", "Settings")}
+                onClick={() => config(true)}
+              >
+                <Settings />
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
-      <main key={page + lang} data-tick={revision}>
-        {page === 0 && (
-          <Dashboard
-            p={p}
-            nav={nav}
-            settings={() => config(true)}
-            choose={(m) =>
-              begin(practice(m, m === "mix" ? dailyWords(b) : b.words, lang, t))
-            }
-          />
-        )}
-        {page === 1 &&
-          (deck === "*" ? (
-            <>
-              <div className="row between">
-                <h1>{t("Мои наборы", "My sets")}</h1>
-                <button onClick={() => change("")}>
-                  {t("Словарь", "Dictionary")}
-                </button>
+        </header>
+        <motion.main
+          key={page + lang}
+          data-tick={revision}
+          initial={{ opacity: 0, y: 7 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+        >
+          {reminderDue(data) && (
+            <aside className="backupNotice row wrap">
+              <HardDriveDownload />
+              <div>
+                <b>{t("Пора скачать резервную копию", "Time for a backup")}</b>
+                <p>
+                  {t(
+                    "В JSON войдут оба профиля.",
+                    "Both profiles are included.",
+                  )}
+                </p>
               </div>
-              <section>
-                <Sets t={t} b={b} open={change} />
+              <button
+                className="primary push"
+                onClick={() => exportData(data, update)}
+              >
+                {t("Скачать JSON", "Export JSON")}
+              </button>
+              <button
+                onClick={() =>
+                  update({ ...data, snooze: Date.now() + 86400000 })
+                }
+              >
+                {t("Завтра", "Tomorrow")}
+              </button>
+            </aside>
+          )}
+          {page === 0 && (
+            <Dashboard
+              p={p}
+              nav={nav}
+              settings={() => config(true)}
+              choose={(m) =>
+                begin(
+                  practice(m, m === "mix" ? dailyWords(b) : b.words, lang, t),
+                )
+              }
+            />
+          )}
+          {page === 1 &&
+            (deck === "*" ? (
+              <>
+                <div className="row between">
+                  <h1>{t("Мои наборы", "My sets")}</h1>
+                  <button onClick={() => change("")}>
+                    {t("Словарь", "Dictionary")}
+                  </button>
+                </div>
+                <section>
+                  <Sets t={t} b={b} open={change} />
+                </section>
+              </>
+            ) : (
+              <Dictionary p={p} deck={deck} change={change} start={select} />
+            ))}
+          {page === 2 && (
+            <>
+              <h1>{titles[2]}</h1>
+              <section className="row wrap">
+                <SetSelect b={b} t={t} value={deck} change={change} />
+                <Length t={t} limit={limit} size={size} />
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    checked={review}
+                    onChange={(e) => only(e.target.checked)}
+                  />
+                  {t("Только повторение", "Due only")}
+                </label>
+                <small>
+                  {t("Доступно", "Available")} · {words.length}
+                </small>
               </section>
+              <Modes
+                t={t}
+                words={words}
+                choose={(m) => begin(practice(m, words, lang, t, limit))}
+              />
+              <Reading p={p} run={begin} />
             </>
-          ) : (
-            <Dictionary p={p} deck={deck} change={change} start={select} />
-          ))}
-        {page === 2 && (
-          <>
-            <h1>{titles[2]}</h1>
-            <section className="row wrap">
-              <SetSelect b={b} t={t} value={deck} change={change} />
-              <Length />
-              <label className="row">
-                <input
-                  type="checkbox"
-                  checked={review}
-                  onChange={(e) => only(e.target.checked)}
+          )}
+          {page === 3 && <Courses p={p} run={begin} />}
+          {page === 4 && (
+            <Progress
+              p={p}
+              review={() => {
+                nav(2);
+                only(true);
+              }}
+            />
+          )}
+        </motion.main>
+        {settings && (
+          <Modal title={t("Настройки", "Settings")} close={() => config(false)}>
+            <div className="stack">
+              <div className="profileBar">
+                {lang === "en" ? "🇬🇧 English" : "🇪🇸 Español"} ·{" "}
+                {t("Настройки профиля", "Profile settings")}
+              </div>
+              <label>
+                {t("Язык интерфейса", "Interface language")}
+                <Picker
+                  label={t("Язык интерфейса", "Interface language")}
+                  value={Number(b.english)}
+                  options={[
+                    [0, "Русский"],
+                    [1, "English"],
+                  ]}
+                  change={(v) => p.save({ ...b, english: v === "1" })}
                 />
-                {t("Только повторение", "Due only")}
+              </label>
+              <label>
+                {t("Цель на день", "Daily goal")}
+                <Picker
+                  label={t("Цель на день", "Daily goal")}
+                  value={b.goal}
+                  options={[25, 50, 100, 200].map((n) => [n, n + " XP"])}
+                  change={(v) => p.save({ ...b, goal: +v as Book["goal"] })}
+                />
+              </label>
+              <p>
+                {t(
+                  `За верный ответ даётся ${XP} XP. Серия растёт за каждый день с верным ответом.`,
+                  `Each correct answer earns ${XP} XP. One correct answer a day keeps the streak going.`,
+                )}
+              </p>
+              <Preferences p={p} titles={titles} />
+              <h3>{t("Резервная копия", "Backup")}</h3>
+              <p>
+                {t(
+                  "Данные хранятся только в этом браузере. JSON содержит оба словаря, наборы, тексты, настройки и прогресс. Импорт заменит текущие данные.",
+                  "Data stays in this browser. JSON includes both dictionaries, sets, texts, preferences and progress. Import replaces current data.",
+                )}
+              </p>
+              <label>
+                {t("Напоминать о копии", "Backup reminder")}
+                <Picker
+                  label={t("Напоминать о копии", "Backup reminder")}
+                  value={b.reminder}
+                  options={[0, 1, 3, 7, 14, 30].map((n) => [
+                    n,
+                    n === 0
+                      ? t("Никогда", "Never")
+                      : n === 1
+                        ? t("Каждый день", "Daily")
+                        : n === 3
+                          ? t("Каждые 3 дня", "Every 3 days")
+                          : t("Каждые ", "Every ") + n + t(" дней", " days"),
+                  ])}
+                  change={(v) =>
+                    p.save({ ...b, reminder: +v as Book["reminder"] })
+                  }
+                />
               </label>
               <small>
-                {t("Доступно", "Available")} · {words.length}
+                {data.lastExport
+                  ? t("Последний экспорт · ", "Last export · ") +
+                    new Date(data.lastExport).toLocaleString(t("ru", "en"))
+                  : t("Копию ещё не скачивали", "No exports yet")}
+                {b.reminder > 0 &&
+                  " · " +
+                    t("Напоминание ", "Reminder ") +
+                    new Date(
+                      Math.max(
+                        data.snooze,
+                        (data.lastExport || data.since) + b.reminder * 86400000,
+                      ),
+                    ).toLocaleDateString(t("ru", "en"))}
               </small>
-            </section>
+              <Backup {...p} />
+            </div>
+          </Modal>
+        )}
+        {selection && (
+          <Modal
+            title={t("Тренировать", "Practice") + " · " + selection.length}
+            close={() => select(undefined)}
+            wide
+          >
+            <Length t={t} limit={limit} size={size} />
             <Modes
+              words={selection}
               t={t}
-              words={words}
-              choose={(m) => begin(practice(m, words, lang, t, limit))}
+              choose={(m) => begin(practice(m, selection, lang, t, limit))}
             />
-            <Reading p={p} run={begin} />
-          </>
+          </Modal>
         )}
-        {page === 3 && <Courses p={p} run={begin} />}
-        {page === 4 && (
-          <Progress
-            p={p}
-            review={() => {
-              nav(2);
-              only(true);
-            }}
-          />
+        {session && (
+          <Quiz {...p} session={session} close={() => run(undefined)} />
         )}
-      </main>
-      {settings && (
-        <Modal title={t("Настройки", "Settings")} close={() => config(false)}>
-          <div className="stack">
-            <label>
-              {t("Язык интерфейса", "Interface language")}
-              <select
-                value={Number(data.english)}
-                onChange={(e) =>
-                  update({ ...data, english: e.target.value === "1" })
-                }
-              >
-                <option value="0">Русский</option>
-                <option value="1">English</option>
-              </select>
-            </label>
-            <label>
-              {t("Цель на день", "Daily goal")}
-              <select
-                value={data.goal}
-                onChange={(e) =>
-                  update({
-                    ...data,
-                    goal: Number(e.target.value) as Data["goal"],
-                  })
-                }
-              >
-                {[25, 50, 100, 200].map((v) => (
-                  <option key={v} value={v}>
-                    {v} XP
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p>
-              {t(
-                `За верный ответ даётся ${XP} XP. Серия растёт за каждый день с верным ответом.`,
-                `Each correct answer earns ${XP} XP. One correct answer a day keeps the streak going.`,
-              )}
-            </p>
-            <Preferences p={p} titles={titles} />
-            <h3>{t("Резервная копия", "Backup")}</h3>
-            <p>
-              {t(
-                "Данные хранятся только в этом браузере. JSON содержит оба словаря, наборы, тексты, настройки и прогресс. Импорт заменит текущие данные.",
-                "Data stays in this browser. JSON includes both dictionaries, sets, texts, preferences and progress. Import replaces current data.",
-              )}
-            </p>
-            <Backup {...p} />
-          </div>
-        </Modal>
-      )}
-      {selection && (
-        <Modal
-          title={t("Тренировать", "Practice") + " · " + selection.length}
-          close={() => select(undefined)}
-          wide
-        >
-          <Length />
-          <Modes
-            words={selection}
-            t={t}
-            choose={(m) => begin(practice(m, selection, lang, t, limit))}
-          />
-        </Modal>
-      )}
-      {session && (
-        <Quiz {...p} session={session} close={() => run(undefined)} />
-      )}
-    </>
+        <SelectionTools key={lang + page} p={p} />
+      </Voice>
+    </MotionConfig>
   );
-  function Length() {
-    return (
-      <select
-        aria-label={t("Размер тренировки", "Practice length")}
-        value={limit}
-        onChange={(e) => size(+e.target.value)}
-      >
-        {[5, 10, 20, 50, 100000].map((n) => (
-          <option key={n} value={n}>
-            {n === 100000 ? t("Все", "All") : t("До ", "Up to ") + n}
-          </option>
-        ))}
-      </select>
-    );
-  }
 }
-function Courses({ p, run }: { p: Props; run: (s: Session) => void }) {
-  const { t, data, b } = p;
-  const [level, choose] = useState(b.level || "A1"),
-    [lesson, open] = useState<Lesson>();
-  const list = courses[data.lang].filter((l) => l.level === level);
+function Length({
+  t,
+  limit,
+  size,
+}: {
+  t: T;
+  limit: number;
+  size: (n: number) => void;
+}) {
   return (
-    <>
-      <h1>
-        {t("Курсы", "Courses")} · {data.lang === "en" ? "English" : "Español"}
-      </h1>
-      <section className="row wrap">
-        {levels.map((l) => (
-          <button
-            key={l}
-            className={l === level ? "primary" : ""}
-            onClick={() => choose(l)}
-          >
-            {l}
-          </button>
-        ))}
-      </section>
-      <h2>
-        {t("Грамматика", "Grammar")} ·{" "}
-        {list.filter((l) => b.lessons.includes(l.id)).length}/{list.length}
-      </h2>
-      {list.map((l, i) => (
-        <button key={l.id} className="panel course" onClick={() => open(l)}>
-          <b>{b.lessons.includes(l.id) ? <CheckCircle2 /> : i + 1}</b>
-          <div>
-            <h3>{l.title}</h3>
-            <span>{t(l.ru, l.en)}</span>
-          </div>
-          <ChevronRight />
-        </button>
-      ))}
-      <Verbs lang={data.lang} t={t} run={run} />
-      {lesson && (
-        <Modal title={lesson.title} close={() => open(undefined)}>
-          <p>{t(lesson.ru, lesson.en)}</p>
-          <h3>
-            {lesson.items[0].question.replace("_", lesson.items[0].answers[0])}
-          </h3>
-          <p>
-            {t(
-              "Для зачёта ответь на все вопросы без ошибок.",
-              "Get every answer right in one round to pass.",
-            )}
-          </p>
-          <button
-            className="primary"
-            onClick={() => {
-              open(undefined);
-              run(grammar(lesson, t));
-            }}
-          >
-            <Play />
-            {t("Начать", "Start")}
-          </button>
-        </Modal>
-      )}
-    </>
+    <Picker
+      label={t("Размер тренировки", "Practice length")}
+      value={limit}
+      options={[5, 10, 20, 50, 100000].map((n) => [
+        n,
+        n === 100000 ? t("Все", "All") : t("До ", "Up to ") + n,
+      ])}
+      change={(v) => size(+v)}
+    />
   );
 }
 function Progress({ p, review }: { p: Props; review: () => void }) {
@@ -452,6 +486,18 @@ function Progress({ p, review }: { p: Props; review: () => void }) {
   return (
     <>
       <h1>{t("Прогресс", "Progress")}</h1>
+      {!!b.reports?.length && (
+        <section className="panel">
+          <details>
+            <summary>
+              {t("Результаты тестов", "Test results")} · {b.reports.length}
+            </summary>
+            {b.reports.map((r) => (
+              <ReportCard key={r.date} report={r} t={t} />
+            ))}
+          </details>
+        </section>
+      )}
       <section className="panel stack">
         <div className="row wrap">
           {[7, 30, 0].map((n) => (
@@ -501,6 +547,21 @@ function Progress({ p, review }: { p: Props; review: () => void }) {
     </>
   );
 }
+document.addEventListener(
+  "pointerdown",
+  () => document.documentElement.removeAttribute("data-keyboard"),
+  true,
+);
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (
+      ["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
+    )
+      document.documentElement.setAttribute("data-keyboard", "");
+  },
+  true,
+);
 createRoot(document.getElementById("root")!).render(<App />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker.register("./sw.js").catch(console.warn);

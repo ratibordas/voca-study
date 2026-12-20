@@ -1,3 +1,4 @@
+import { ranked } from "./glossary";
 import { useEffect, useState } from "react";
 import { key, type Lang } from "./model";
 type Index = Record<string, string[]>;
@@ -18,7 +19,11 @@ export function useMeanings(lang: Lang, term: string) {
       });
     return () => controller.abort();
   }, [lang]);
-  if (!entries) return [];
+
   const head = lang === "en" ? key(term).replace(/^to /, "") : key(term);
-  return Object.hasOwn(entries, head) ? entries[head] : [];
+  return ranked(
+    lang,
+    term,
+    entries && Object.hasOwn(entries, head) ? entries[head] : [],
+  );
 }

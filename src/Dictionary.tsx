@@ -1,3 +1,5 @@
+import { Picker } from "./Controls";
+import { notify, confirmAction, askName } from "./feedback";
 import { useMeanings } from "./lexicon";
 import { useState } from "react";
 import {
@@ -15,7 +17,6 @@ import { Audio, Modal } from "./ui";
 import {
   schema,
   markKnown,
-  initial,
   status,
   key,
   norm,
@@ -28,6 +29,11 @@ import {
 } from "./model";
 import { isPhrase } from "./practice";
 
+export function exportData(data: Props["data"], update: Props["update"]) {
+  const next = { ...data, lastExport: Date.now(), snooze: 0 };
+  download(next);
+  update(next);
+}
 export function Backup({
   data,
   t,
@@ -38,7 +44,7 @@ export function Backup({
     try {
       const next = schema.parse(JSON.parse(await file.text()));
       if (
-        confirm(
+        (await confirmAction(
           t(
             "Заменить оба словаря, курсы и прогресс из файла? Сначала скачай текущую копию.",
             "Replace both dictionaries, courses and progress from file? Download your current backup first.",
@@ -47,12 +53,13 @@ export function Backup({
             next.en.words.length +
             " · ES " +
             next.es.words.length,
-        ) &&
+          t("Восстановить", "Restore"),
+        )) &&
         update(next)
       )
         location.reload();
     } catch {
-      alert(
+      notify(
         t(
           "Неверный файл Voca. Данные сохранены без изменений.",
           "Invalid Voca file. No changes made.",
@@ -63,7 +70,7 @@ export function Backup({
   return (
     <div className="row wrap">
       {!recovery && (
-        <button onClick={() => download(data)}>
+        <button onClick={() => exportData(data, update)}>
           <Download />
           {t("Скачать JSON", "Export JSON")}
         </button>
@@ -96,18 +103,15 @@ export function SetSelect({
   change: (s: string) => void;
 }) {
   return (
-    <select
-      aria-label={t("Набор", "Set")}
+    <Picker
+      label={t("Набор", "Set")}
       value={value}
-      onChange={(e) => change(e.target.value)}
-    >
-      <option value="">{t("Все наборы", "All sets")}</option>
-      {b.sets.map((s) => (
-        <option key={s.id} value={s.id}>
-          {deckName(s, t)}
-        </option>
-      ))}
-    </select>
+      options={[
+        ["", t("Все наборы", "All sets")],
+        ...b.sets.map((s) => [s.id, deckName(s, t)] as [string, string]),
+      ]}
+      change={change}
+    />
   );
 }
 
@@ -116,6 +120,7 @@ export function Editor({
   word,
   close,
   current = "",
+  train,
   draft = "",
   example = "",
 }: {
@@ -124,6 +129,7 @@ export function Editor({
   current?: string;
   close: () => void;
   draft?: string;
+  train?: (w: Word) => void;
   example?: string;
 }) {
   const {
@@ -138,18 +144,13 @@ export function Editor({
   const [sets, group] = useState(word?.sets ?? (current ? [current] : []));
   const [online, suggest] = useState<{ term: string; value: string }>(),
     [loading, wait] = useState(false);
-  const local = initial[lang].words.find((x) => key(x.term) === key(term));
   const meanings = useMeanings(lang, term);
   const suggestions = [
-    ...new Set([
-      ...(local?.ru ?? []),
-      ...meanings,
-      ...(online?.term === term ? [online.value] : []),
-    ]),
+    ...new Set([...meanings, ...(online?.term === term ? [online.value] : [])]),
   ];
   async function lookup() {
     if (new TextEncoder().encode(term).length > 500)
-      return alert(t("Максимум 500 байт", "Maximum 500 bytes"));
+      return notify(t("Максимум 500 байт", "Maximum 500 bytes"));
     wait(true);
     try {
       const r = await fetch(
@@ -170,7 +171,7 @@ export function Editor({
         throw Error();
       suggest({ term, value });
     } catch {
-      alert(
+      notify(
         t(
           "Перевод недоступен. Введи его вручную.",
           "Unavailable. Enter a translation manually.",
@@ -183,14 +184,15 @@ export function Editor({
   const duplicate = b.words.find(
     (x) => key(x.term) === key(term) && x.id !== word?.id,
   );
-  function submit() {
+  function submit(start = false) {
+    if (duplicate || !norm(term)) return;
     const meanings = ru.map((s) => s.trim()).filter(Boolean);
     if (
       !meanings.length ||
       meanings.some((x) => !norm(x)) ||
       new Set(meanings.map(norm)).size !== meanings.length
     )
-      return alert(t("Нужны разные переводы", "Enter distinct translations"));
+      return notify(t("Нужны разные переводы", "Enter distinct translations"));
     const w = {
       ...(word ?? { stage: 0, due: 0, id: crypto.randomUUID() }),
       term: term.trim().replace(/\s+/g, " "),
@@ -205,8 +207,10 @@ export function Editor({
           ? b.words.map((x) => (x.id === w.id ? w : x))
           : [w, ...b.words],
       })
-    )
+    ) {
       close();
+      if (start) train?.(w);
+    }
   }
   return (
     <Modal
@@ -218,7 +222,10 @@ export function Editor({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          submit();
+          submit(
+            (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+              "train",
+          );
         }}
       >
         <label>
@@ -226,7 +233,6 @@ export function Editor({
           <div className="row">
             <input
               autoFocus
-              required
               maxLength={200}
               placeholder={t("Слово или фраза", "Word or phrase")}
               value={term}
@@ -367,6 +373,15 @@ export function Editor({
         >
           {t("Сохранить", "Save")}
         </button>
+        {train && (
+          <button
+            type="submit"
+            value="train"
+            disabled={!!duplicate || !norm(term) || !ru.some((x) => norm(x))}
+          >
+            {t("Сохранить и тренировать", "Save & practice")}
+          </button>
+        )}
       </form>
     </Modal>
   );
@@ -421,9 +436,9 @@ export function Dictionary({
       group(false);
     }
   }
-  const remove = (ids: Set<string>) => {
+  const remove = async (ids: Set<string>) => {
     if (
-      confirm(
+      await confirmAction(
         t(
           "Удалить из словаря и всех наборов?",
           "Delete from dictionary and all sets?",
@@ -431,21 +446,25 @@ export function Dictionary({
           " (" +
           ids.size +
           ")",
+        t("Удалить", "Delete"),
       )
     )
       modify(ids, () => null);
   };
-  function nameSet(s?: Deck) {
-    const name = prompt(
-      t("Название набора", "Set name"),
-      s ? deckName(s, t) : "",
+  async function nameSet(s?: Deck) {
+    const name = (
+      await askName(
+        t("Название набора", "Set name"),
+        t("Сохранить", "Save"),
+        s ? deckName(s, t) : "",
+      )
     )?.trim();
     if (!name) return;
     if (
       name.length > 60 ||
       b.sets.some((x) => s?.id !== x.id && key(deckName(x, t)) === key(name))
     )
-      return alert(
+      return notify(
         t(
           "Нужно уникальное имя до 60 символов",
           "Use a unique name up to 60 characters",
@@ -466,14 +485,15 @@ export function Dictionary({
       choose(item.id);
     }
   }
-  function drop() {
+  async function drop() {
     if (
-      confirm(
+      (await confirmAction(
         t(
           "Удалить набор? Слова останутся в словаре.",
           "Delete set? Words stay in your dictionary.",
         ),
-      ) &&
+        t("Удалить набор", "Delete set"),
+      )) &&
       save({
         ...b,
         sets: b.sets.filter((s) => s.id !== deck),
@@ -552,32 +572,32 @@ export function Dictionary({
               }}
             />
           </label>
-          <select
+          <Picker
+            label={t("Тип записи", "Entry type")}
             value={kind}
-            onChange={(e) => {
-              filter(e.target.value);
+            change={(v) => {
+              filter(v);
               clear();
             }}
-          >
-            <option value="">{t("Все записи", "All entries")}</option>
-            <option value="word">{t("Слова", "Words")}</option>
-            <option value="phrase">{t("Фразы", "Phrases")}</option>
-            <option value="star">{t("Избранное", "Favorites")}</option>
-          </select>
-          <select
+            options={[
+              ["", t("Все записи", "All entries")],
+              ["word", t("Слова", "Words")],
+              ["phrase", t("Фразы", "Phrases")],
+              ["star", t("Избранное", "Favorites")],
+            ]}
+          />
+          <Picker
+            label={t("Статус", "Stage")}
             value={state}
-            onChange={(e) => {
-              pick(e.target.value);
+            change={(v) => {
+              pick(v);
               clear();
             }}
-          >
-            <option value="">{t("Все статусы", "All stages")}</option>
-            {Object.entries(labels(t)).map(([k, v]) => (
-              <option value={k} key={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+            options={[
+              ["", t("Все статусы", "All stages")],
+              ...Object.entries(labels(t)),
+            ]}
+          />
         </div>
         <div className="row wrap toolbar">
           <label className="row">

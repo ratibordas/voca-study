@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voca Storage"
+  short_description: "Check Voca JSON migration and profile safety"
+  default_prompt: "Use $voca-storage to check Voca JSON migration and profile safety."

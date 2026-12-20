@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voca Content"
+  short_description: "Create and test Voca lessons and vocabulary"
+  default_prompt: "Use $voca-content to create and test Voca lessons and vocabulary."

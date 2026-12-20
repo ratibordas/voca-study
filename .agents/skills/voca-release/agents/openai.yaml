@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voca Release"
+  short_description: "Validate Voca builds and GitHub Pages releases"
+  default_prompt: "Use $voca-release to validate Voca builds and GitHub Pages releases."

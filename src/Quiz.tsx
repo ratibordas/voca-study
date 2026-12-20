@@ -1,5 +1,11 @@
+import { score, finishLesson } from "./study";
+import { ReportCard } from "./ReportCard";
+
+import { motion, LayoutGroup } from "motion/react";
+import { matchTokens, completeToken } from "./keyboard";
+import { confirmAction } from "./feedback";
 import { XP } from "./model";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useEffectEvent } from "react";
 import { Check, Volume2, X, Trophy, RotateCcw } from "lucide-react";
 import { norm, speak, record, type Props } from "./model";
 import { modes, type Session, type Item } from "./practice";
@@ -18,61 +24,190 @@ export function Quiz({
   const [result, set] = useState<boolean | null>(null),
     [input, type] = useState(""),
     [show, reveal] = useState(false),
-    [used, useTokens] = useState<number[]>([]);
+    [exiting, pause] = useState(false);
   const q = items[i],
-    w = q?.w,
+    w = q?.w && (b.words.find((entry) => entry.id === q.w?.id) ?? q.w),
     m = q?.mode,
     lang = data.lang,
     done = i === items.length,
     answered = result !== null;
+  const root = useRef<HTMLDivElement>(null);
+  const test = session.exam;
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const target = el.querySelector("input") ?? el;
+    target.focus({ preventScroll: true });
+    const dialog = el.closest("dialog");
+    if (dialog) dialog.scrollTop = 0;
+  }, [i, items]);
   const listening = m === "audio" || m === "dictation" || m === "hear";
   useEffect(() => {
-    if (listening) speak(w?.term ?? q.answers[0], lang, t);
+    if (listening) speak(w?.term ?? q.answers[0], lang, t, b.prefs.voice);
     return () => window.speechSynthesis?.cancel();
   }, [q]);
+  const timeoutAnswer = useEffectEvent(() => answer("", false));
   useEffect(() => {
-    if (m !== "sprint" || answered) return;
-    const timeout = setTimeout(() => answer("", false), 5000);
-    return () => clearTimeout(timeout);
-  }, [q, answered]);
+    if (m !== "sprint" || answered || exiting) return;
+    // Pause while the learner is reading a selection or editing another card.
+    const bar = root.current?.querySelector<HTMLElement>(".countdown");
+    let remaining = 5000,
+      previous = performance.now();
+    const timer = setInterval(() => {
+      const paused =
+        document.hidden ||
+        document.querySelectorAll("dialog[open]").length > 1 ||
+        !!document.querySelector(".clipMenu");
+      const now = performance.now();
+      if (!paused) remaining -= now - previous;
+      previous = now;
+      if (bar)
+        bar.style.transform = "scaleX(" + Math.max(0, remaining / 5000) + ")";
+      if (remaining <= 0) {
+        clearInterval(timer);
+        timeoutAnswer();
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [q, answered, exiting]);
   function answer(
     value: string,
     correct = q.answers.some((a) => norm(a) === norm(value)),
   ) {
     if (answered) return;
-    const passed =
-      i === items.length - 1 &&
-      !wrong.length &&
-      correct &&
-      session.lesson &&
-      items.length === session.items.length;
-    if (
-      !save(record(b, correct, w?.id, passed ? session.lesson?.id : undefined))
-    )
+    const errors = correct ? wrong : [...wrong, q];
+    const complete = i === items.length - 1 && items === session.items;
+    const lesson = complete ? session.lesson : undefined;
+    let book = record(
+      b,
+      correct,
+      w?.id,
+      !errors.length ? lesson?.id : undefined,
+    );
+    if (lesson)
+      book = finishLesson(
+        book,
+        lesson.id,
+        items.length - errors.length,
+        items.length,
+      );
+    if (test && complete)
+      book = {
+        ...book,
+        reports: [score(test, items, errors), ...(book.reports ?? [])].slice(
+          0,
+          30,
+        ),
+      };
+    if (!save(book)) return;
+    miss(errors);
+    if (test) {
+      next(i + 1);
       return;
+    }
     type(value);
     set(correct);
-    if (!correct) miss([...wrong, q]);
   }
   function next(n: number) {
     index(n);
     type("");
     set(null);
     reveal(false);
-    useTokens([]);
   }
-  const exit = () => {
+  const exit = async () => {
+    if (done) return close();
+    pause(true);
     if (
-      done ||
-      confirm(
+      await confirmAction(
         t(
           "Завершить тренировку? Ответы уже сохранены.",
           "End practice? Answers are saved.",
         ),
+        t("Завершить", "Finish"),
       )
     )
       close();
+    else pause(false);
   };
+  const tokens = q?.tokens,
+    letters = m === "letters";
+  const used = tokens ? matchTokens(input, tokens, letters) : [];
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        exiting ||
+        e.isComposing ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        root.current?.closest("dialog") !==
+          Array.from(document.querySelectorAll("dialog[open]")).at(-1) ||
+        document.querySelector(".clipMenu") ||
+        document.querySelector(".decision")
+      )
+        return;
+      const target = e.target as HTMLElement;
+      const field = target instanceof HTMLInputElement;
+      const focusedButton =
+        target.closest("button") &&
+        document.documentElement.hasAttribute("data-keyboard");
+      if (e.repeat && (!field || e.key === "Enter")) {
+        e.preventDefault();
+        return;
+      }
+      if (focusedButton && (e.key === "Enter" || e.key === " ")) return;
+      const k = e.key;
+      if (done) {
+        if (k === "Enter" && !e.repeat) {
+          e.preventDefault();
+          close();
+        }
+        return;
+      }
+      if (k === "Enter" && answered) {
+        e.preventDefault();
+        if (!e.repeat) next(i + 1);
+        return;
+      }
+      if (answered) return;
+      if (k === "F2") {
+        e.preventDefault();
+        if (w || listening)
+          speak(w?.term ?? q.answers[0], lang, t, b.prefs.voice);
+        return;
+      }
+      if (field) return;
+      if (k === "Enter" || k === " ") {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (m === "cards" && !show) reveal(true);
+        else if (k === "Enter" && input.trim()) answer(input);
+        else if (k === "Enter" && q.options) answer("", false);
+        return;
+      }
+      if (m === "cards" && show && ["1", "2"].includes(k)) {
+        e.preventDefault();
+        answer("", k === "2");
+        return;
+      }
+      if (q.options && /^[1-9]$/.test(k) && q.options[+k - 1]) {
+        e.preventDefault();
+        answer(q.options[+k - 1]);
+        return;
+      }
+      if (
+        !q.options &&
+        m !== "cards" &&
+        (k.length === 1 || k === "Backspace")
+      ) {
+        e.preventDefault();
+        type(k === "Backspace" ? input.slice(0, -1) : input + k);
+        root.current?.querySelector<HTMLInputElement>("input")?.focus();
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  });
   const title = session.title;
   const retry = (list: Item[]) => {
     setItems(list);
@@ -82,8 +217,14 @@ export function Quiz({
   if (done)
     return (
       <Modal title={title} close={close}>
-        <div className="quiz">
-          <Trophy size={60} color="#eda94e" />
+        <div className="quiz" ref={root} tabIndex={-1}>
+          <motion.div
+            initial={{ scale: 0.4, rotate: -18 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", bounce: 0.45 }}
+          >
+            <Trophy size={60} color="#eda94e" />
+          </motion.div>
           <h1>
             {wrong.length
               ? t("Тренировка завершена", "Practice complete")
@@ -93,6 +234,7 @@ export function Quiz({
             {items.length - wrong.length} / {items.length} · +
             {(items.length - wrong.length) * XP} XP
           </h3>
+          {test && b.reports?.[0] && <ReportCard report={b.reports[0]} t={t} />}
           {session.lesson && !b.lessons.includes(session.lesson.id) && (
             <p>
               {t(
@@ -103,28 +245,33 @@ export function Quiz({
           )}
           {wrong.map((x, j) => (
             <p key={j}>
-              {x.w
-                ? x.w.term + " — " + x.w.ru.join(", ")
-                : x.mode === "grammar"
-                  ? x.prompt.replace("_", x.answers[0])
-                  : x.answers[0]}
+              {x.w ? (
+                x.w.term + " — " + x.w.ru.join(", ")
+              ) : (
+                <>
+                  {x.prompt.includes("_")
+                    ? x.prompt.replace("_", x.answers[0])
+                    : x.prompt + " → " + x.answers[0]}
+                  {x.hint && <small className="full">{x.hint}</small>}
+                </>
+              )}
             </p>
           ))}
-          {!!wrong.length && (
+          {!test && !!wrong.length && (
             <button className="primary" onClick={() => retry(wrong)}>
               <RotateCcw />
               {t("Повторить ошибки", "Retry mistakes")}
             </button>
           )}
-          <button onClick={() => retry(session.items)}>
-            {t("Ещё раз", "Try again")}
-          </button>
+          {!test && (
+            <button onClick={() => retry(session.items)}>
+              {t("Ещё раз", "Try again")}
+            </button>
+          )}
           <button onClick={close}>{t("Готово", "Done")}</button>
         </div>
       </Modal>
     );
-  const tokens = q.tokens,
-    combined = used.map((id) => tokens![id]).join(m === "letters" ? "" : " ");
   return (
     <Modal title={title} close={exit} wide>
       <div className="row">
@@ -133,37 +280,66 @@ export function Quiz({
           {i + 1} / {items.length}
         </small>
       </div>
-      <div className="quiz" key={i}>
+      <motion.div
+        className="quiz"
+        ref={root}
+        tabIndex={-1}
+        key={i}
+        initial={{ opacity: 0, x: 18 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.2 }}
+      >
         <b>
-          {m === "grammar"
-            ? t("Заполни пропуск", "Fill the gap")
-            : m === "verb"
-              ? t("Введи форму глагола", "Type the verb form")
-              : m === "restore" || m === "hear"
-                ? title
-                : modes(t)[m][1]}
+          {q.level && q.level + " · "}
+          {m === "reading"
+            ? t("Выбери ответ", "Choose the answer")
+            : m === "restore"
+              ? t("Восстанови порядок", "Reconstruct the sequence")
+              : m === "grammar"
+                ? t("Заполни пропуск", "Fill the gap")
+                : m === "verb"
+                  ? t("Введи форму глагола", "Type the verb form")
+                  : m === "hear"
+                    ? title
+                    : modes(t)[m][1]}
         </b>
         {m === "sprint" && !answered && <div className="countdown" />}
+        {q.passage && (
+          <div className="passage">
+            {q.passage} {!test && <Audio text={q.passage} lang={lang} t={t} />}
+          </div>
+        )}
         {listening ? (
           <button
             className="listen"
-            onClick={() => speak(w?.term ?? q.answers[0], lang, t)}
+            onClick={() =>
+              speak(w?.term ?? q.answers[0], lang, t, b.prefs.voice)
+            }
           >
             <Volume2 aria-label={t("Озвучить", "Play audio")} size={38} />
           </button>
         ) : (
-          <h1>
+          <h1 className={q.prompt.length > 50 ? "long" : ""}>
             {q.prompt}{" "}
             {w && ["choice", "translate", "cards", "check"].includes(m) && (
               <Audio lang={lang} text={w.term} t={t} />
             )}
           </h1>
         )}
-        {q.hint && m !== "grammar" && <h2>{q.hint}</h2>}
+        {q.hint &&
+          m !== "grammar" &&
+          m !== "verb" &&
+          m !== "reading" &&
+          m !== "restore" && <h2>{q.hint}</h2>}
         {m === "cards" ? (
           show ? (
             <>
-              <h2>{w!.ru.join(" · ")}</h2>
+              <motion.h2
+                initial={{ rotateX: 80, opacity: 0 }}
+                animate={{ rotateX: 0, opacity: 1 }}
+              >
+                {w!.ru.join(" · ")}
+              </motion.h2>
               <Example />
               {!answered && (
                 <div className="row">
@@ -183,7 +359,7 @@ export function Quiz({
           )
         ) : q.options ? (
           <div className="answers">
-            {q.options.map((o) => (
+            {q.options.map((o, j) => (
               <button
                 key={o}
                 disabled={answered}
@@ -198,6 +374,7 @@ export function Quiz({
                 }
                 onClick={() => answer(o)}
               >
+                <kbd>{j + 1}</kbd>
                 {o}
               </button>
             ))}
@@ -207,62 +384,94 @@ export function Quiz({
             onSubmit={(e) => {
               e.preventDefault();
               if (answered) next(i + 1);
-              else answer(tokens ? combined : input);
+              else if (input.trim()) answer(input);
             }}
           >
-            {tokens ? (
-              <>
+            <input
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder={
+                tokens
+                  ? t("Набери ответ или выбери плитки", "Type or select tiles")
+                  : t("Твой ответ", "Your answer")
+              }
+              value={input}
+              readOnly={answered}
+              onChange={(e) => type(e.target.value)}
+            />
+            {tokens && (
+              <LayoutGroup id={"puzzle" + i}>
                 <div className="row wrap picked">
-                  {used.map((id) => (
-                    <button
+                  {used.map((id, j) => (
+                    <motion.button
+                      layoutId={"token" + id}
+                      transition={{
+                        type: "spring",
+                        stiffness: 480,
+                        damping: 36,
+                      }}
                       disabled={answered}
                       type="button"
                       key={id}
-                      onClick={() => useTokens(used.filter((x) => x !== id))}
+                      onClick={() => {
+                        const start =
+                          used
+                            .slice(0, j)
+                            .map((k) => tokens[k])
+                            .join(letters ? "" : " ").length +
+                          (j && !letters ? 1 : 0);
+                        type(
+                          (
+                            input.slice(0, start) +
+                            input.slice(start + tokens[id].length)
+                          )
+                            .replace(/  +/g, " ")
+                            .trimStart(),
+                        );
+                      }}
                     >
                       {tokens[id] === " " ? "␣" : tokens[id]}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
-                <div className="row wrap">
+                <div className="row wrap bank">
                   {tokens.map((x, id) => (
-                    <button
+                    <motion.button
+                      layoutId={used.includes(id) ? undefined : "token" + id}
                       key={id}
                       type="button"
                       disabled={answered || used.includes(id)}
-                      onClick={() => useTokens([...used, id])}
+                      onClick={() =>
+                        type(
+                          letters
+                            ? input + x
+                            : completeToken(input, tokens, used, id),
+                        )
+                      }
                     >
                       {x === " " ? "␣" : x}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
-              </>
-            ) : (
-              <input
-                autoFocus
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder={t("Твой ответ", "Your answer")}
-                value={input}
-                readOnly={answered}
-                onChange={(e) => type(e.target.value)}
-              />
+              </LayoutGroup>
             )}
             {!answered && (
-              <button
-                disabled={
-                  tokens ? used.length !== tokens.length : !input.trim()
-                }
-                className="primary"
-              >
+              <button disabled={!input.trim()} className="primary">
                 {t("Проверить", "Check")}
               </button>
             )}
           </form>
         )}
         {answered ? (
-          <div role="status" className={"feedback " + (result ? "ok" : "bad")}>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0, x: result ? 0 : [0, -4, 4, 0] }}
+            role="status"
+            className={"feedback " + (result ? "ok" : "bad")}
+          >
             <strong>
               {result ? <Check /> : <X />}
               {result
@@ -284,13 +493,24 @@ export function Quiz({
                     ? q.prompt.replace("_", q.answers[0])
                     : q.answers[0]}
                 </p>
+                {(m === "grammar" || m === "reading" || m === "restore") && (
+                  <Audio
+                    lang={lang}
+                    text={
+                      q.prompt.includes("_")
+                        ? q.prompt.replace("_", q.answers[0])
+                        : q.answers[0]
+                    }
+                    t={t}
+                  />
+                )}
                 {q.hint}
               </>
             )}
             <button className="primary" autoFocus onClick={() => next(i + 1)}>
               {t("Дальше", "Next")}
             </button>
-          </div>
+          </motion.div>
         ) : (
           m !== "cards" && (
             <button className="link" onClick={() => answer("", false)}>
@@ -298,7 +518,19 @@ export function Quiz({
             </button>
           )
         )}
-      </div>
+        <small className="shortcuts">
+          {answered
+            ? t("Enter · дальше", "Enter · next")
+            : m === "cards"
+              ? show
+                ? t("1 · не помню   2 · помню", "1 · again   2 · got it")
+                : t("Пробел · открыть карточку", "Space · reveal card")
+              : q.options
+                ? t("Цифры · выбрать ответ", "Number keys · choose")
+                : t("Enter · проверить", "Enter · check")}
+          {(w || listening) && t("   F2 · озвучить", "   F2 · listen")}
+        </small>
+      </motion.div>
     </Modal>
   );
   function Example() {

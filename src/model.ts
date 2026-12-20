@@ -1,3 +1,4 @@
+import { notify } from "./feedback";
 export const XP = 5;
 import { z } from "zod";
 import { packs } from "./vocab";
@@ -49,7 +50,15 @@ const day = z
   .object({ right: count, total: count })
   .refine((d) => d.right <= d.total);
 export const levels = ["A1", "A2", "B1", "B2", "C1"] as const;
-const book = z
+const report = z.object({
+  date: count,
+  exam: z.enum(["placement", ...levels]),
+  suggested: z.enum(levels),
+  scores: z.array(day.extend({ label: z.string().max(70) })).max(10),
+  mistakes: z.array(z.string().max(180)).max(40),
+});
+export type Report = z.infer<typeof report>;
+const entries = z
   .object({
     level: z.enum(["", ...levels]).optional(),
     reading: z.string().max(8000).optional(),
@@ -57,6 +66,9 @@ const book = z
     sets: z.array(deck),
     days: z.record(z.string().regex(/^\d{4}-\d\d-\d\d$/), day),
     lessons: z.array(id),
+    reports: z.array(report).max(30).optional(),
+    drafts: z.record(id, z.string().max(3000)).optional(),
+    results: z.record(id, day.extend({ due: count, streak: count })).optional(),
   })
   .refine((b) => {
     const ids = new Set(b.sets.map((x) => x.id));
@@ -67,10 +79,11 @@ const book = z
       b.words.every((w) => w.sets.every((i) => ids.has(i)))
     );
   });
-export type Book = z.infer<typeof book>;
+
 import { modeIds } from "./modes";
 const block = z.enum(["daily", "quick", "sets"]);
 const preferences = z.object({
+  voice: z.enum(["en-US", "en-GB", "es-ES", "es-AR", "es-MX"]).optional(),
   font: z.int().min(90).max(130),
   start: count.max(4),
   compact: z.boolean(),
@@ -88,16 +101,59 @@ export const defaults: z.infer<typeof preferences> = {
   hidden: [],
   quick: modeIds.slice(0, 4),
 };
-export const schema = z.object({
+const settings = z.object({
   prefs: preferences.default(defaults),
-  version: z.literal(1),
-  lang: z.enum(languages),
   english: z.boolean(),
   light: z.boolean(),
   goal: z.union([z.literal(25), z.literal(50), z.literal(100), z.literal(200)]),
-  en: book,
-  es: book,
+  reminder: z
+    .union([
+      z.literal(0),
+      z.literal(1),
+      z.literal(3),
+      z.literal(7),
+      z.literal(14),
+      z.literal(30),
+    ])
+    .default(7),
 });
+const profile = entries.and(settings);
+export type Book = z.infer<typeof profile>;
+const current = z.object({
+  version: z.literal(2),
+  lang: z.enum(languages),
+  en: profile,
+  es: profile,
+  since: count,
+  lastExport: count,
+  snooze: count,
+});
+const legacy = z
+  .object({
+    version: z.literal(1),
+    lang: z.enum(languages),
+    en: entries,
+    es: entries,
+  })
+  .and(settings)
+  .transform(({ version, lang, en, es, ...options }) => ({
+    version: 2 as const,
+    lang,
+    en: { ...en, ...options },
+    es: { ...es, ...structuredClone(options) },
+    since: Date.now(),
+    lastExport: 0,
+    snooze: 0,
+  }));
+export const schema = z.union([current, legacy]);
+export function reminderDue(data: z.infer<typeof current>, now = Date.now()) {
+  const period = data[data.lang].reminder;
+  return (
+    period > 0 &&
+    now >= data.snooze &&
+    now >= (data.lastExport || data.since) + period * 86400000
+  );
+}
 export type Data = z.infer<typeof schema>;
 function seed(lang: Lang): Book {
   const sets = packs.map(([name], i) => ({ name, id: "pack-" + i, pack: i }));
@@ -115,15 +171,24 @@ function seed(lang: Lang): Book {
       };
     }),
   );
-  return { words, sets, days: {}, lessons: [] };
+  return {
+    words,
+    sets,
+    days: {},
+    lessons: [],
+    english: false,
+    light: false,
+    goal: 50,
+    reminder: 7,
+    prefs: structuredClone(defaults),
+  };
 }
 export const initial: Data = {
-  prefs: defaults,
-  version: 1,
+  version: 2,
   lang: "en",
-  english: false,
-  light: false,
-  goal: 50,
+  since: Date.now(),
+  lastExport: 0,
+  snooze: 0,
   en: seed("en"),
   es: seed("es"),
 };
@@ -205,19 +270,38 @@ export function download(data: unknown) {
     ),
   );
   a.download = "voca-" + dateKey() + ".json";
+  a.hidden = true;
+  document.body.append(a);
   a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-export function speak(s: string, lang: Lang, t: T) {
+export function speak(s: string, lang: Lang, t: T, preferred?: string) {
   if (!window.speechSynthesis)
-    return alert(t("Озвучка недоступна", "Audio unavailable"));
+    return notify(t("Озвучка недоступна", "Audio unavailable"));
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(s);
-  u.lang = lang === "en" ? "en-US" : "es-ES";
+  const code = preferred?.startsWith(lang + "-")
+    ? preferred
+    : lang === "en"
+      ? "en-US"
+      : "es-ES";
+  const voices = speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.toLowerCase().startsWith(lang));
+  const matches = voices.filter(
+    (v) => v.lang.replace("_", "-").toLowerCase() === code.toLowerCase(),
+  );
+  const voice =
+    matches.find((v) => v.localService) ??
+    matches[0] ??
+    voices.find((v) => v.localService);
+  if (voice) u.voice = voice;
+  u.lang = voice?.lang ?? code;
   u.rate = 0.88;
   u.onerror = (e) => {
     if (!["interrupted", "canceled"].includes(e.error))
-      alert(
+      notify(
         t(
           "Проверьте системные голоса и подключение",
           "Check system voices and connection",

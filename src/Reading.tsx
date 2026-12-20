@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { key, type Props } from "./model";
-import { shuffle, type Session } from "./practice";
+import { practice, shuffle, type Session } from "./practice";
 import { Audio } from "./ui";
 import { Editor } from "./Dictionary";
 const stories = {
@@ -9,7 +9,8 @@ const stories = {
 };
 export function Reading({ p, run }: { p: Props; run: (s: Session) => void }) {
   const { data, b, t, save } = p;
-  const [text, write] = useState(b.reading ?? stories[data.lang]),
+  const text = b.reading ?? stories[data.lang],
+    write = (value: string) => save({ ...b, reading: value }),
     [draft, edit] = useState<{ term: string; example: string }>();
   const sentences =
     text
@@ -40,11 +41,10 @@ export function Reading({ p, run }: { p: Props; run: (s: Session) => void }) {
         />
         <button
           onClick={(e) => {
-            if (save({ ...b, reading: text }))
-              e.currentTarget.closest("details")!.open = false;
+            e.currentTarget.closest("details")!.open = false;
           }}
         >
-          {t("Сохранить", "Save")}
+          {t("Готово", "Done")}
         </button>{" "}
         <button onClick={() => write(stories[data.lang])}>
           {t("Пример", "Example")}
@@ -58,6 +58,7 @@ export function Reading({ p, run }: { p: Props; run: (s: Session) => void }) {
                 <button
                   key={j}
                   onClick={() =>
+                    !window.getSelection()?.toString() &&
                     edit({ example: s.slice(0, 400), term: v.slice(0, 200) })
                   }
                 >
@@ -112,6 +113,7 @@ export function Reading({ p, run }: { p: Props; run: (s: Session) => void }) {
           p={p}
           word={b.words.find((w) => key(w.term) === key(draft.term))}
           draft={draft.term}
+          train={(w) => run(practice("cards", [w], data.lang, t))}
           example={draft.example}
           close={() => edit(undefined)}
         />

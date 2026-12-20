@@ -1,3 +1,4 @@
+import { expand, moreEn, moreEs } from "./extended";
 // ID | Level | title | RU tip | EN tip | contextual prompts (answer first)
 const en = `lesson-0|A1|To be|I сочетается с am, he/she/it с is, а you/we/they с are.|Use am with I, is with he/she/it and are with you/we/they.|I _ at home. /am/is/are|My shoes _ blue. /are/is/am|It _ cold. /is/am/are|You _ right. /are/am/is
 lesson-1|A1|Present Simple|Для привычек используйте начальную форму. С he, she, it добавьте -s. После does глагол без -s.|For habits use the base form. Add -s with he/she/it, except after does.|He _ coffee daily. /drinks/drink/drinking|We _ on Fridays. /swim/swims/swimming|Does she _ here? /live/lives/living|I _ like tea. /do not/does not/am not
@@ -39,7 +40,10 @@ lesson-16|C1|Condiciones irreales|Нереальное прошлое выраж
 lesson-17|C1|Concesivas reduplicadas|Чтобы сказать «что бы ни», повторите глагол в subjuntivo вокруг lo que, quien или donde.|For an unrestricted concession repeat a subjunctive around lo que, quien or donde.|Pase lo que _, iré. /pase/pasa/pasará|Venga quien _, abre la puerta. /venga/viene/vendrá|Estés donde _, te encontraré. /estés/estás/estarás|Digan lo que _, seguiré. /digan/dicen/dirán
 lesson-18|C1|Futuro compuesto|Для предположения о завершившемся событии или результата к сроку используйте futuro de haber и причастие.|For conjecture about a past event or completion by a deadline use future haber and a participle.|Para entonces ya habré _. /terminado/terminar/terminando|¿Dónde se _ metido ellos? /habrán/habrá/habrás|A las ocho ya habremos _. /cenado/cenar/cenando|¿Se lo _ dicho tú para entonces? /habrás/habré/habrán
 lesson-19|C1|Correlación temporal|После желания в прошлом используйте imperfecto de subjuntivo для одновременного или последующего действия. Для предшествующего — hubiera + причастие.|After past wishes use imperfect subjunctive for concurrent or later actions. Use hubiera + participle for earlier events.|Quería que él _ conmigo. /viniera/vendría/vino|Dudaba que ya hubieran _. /salido/salir/saliendo|Pedí que me _ al día siguiente. /llamaran/llamarían/llamaron|Me sorprendió que ya lo _ hecho antes. /hubieras/habrías/hiciste`;
-export const courses = { en: parse(en), es: parse(es) };
+export const courses = {
+  en: [...parse(en), ...expand(moreEn)],
+  es: [...parse(es), ...expand(moreEs)],
+};
 function parse(text: string) {
   return text.split("\n").map((row) => {
     const [id, level, title, ru, en, ...items] = row.split("|");

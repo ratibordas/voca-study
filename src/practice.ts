@@ -21,7 +21,11 @@ export function eligible(m: Mode, w: Word) {
   return true;
 }
 export type Item = {
-  mode: Mode | "grammar" | "verb" | "restore" | "hear";
+  level?: string;
+  topic?: string;
+  passage?: string;
+  skill?: "reading" | "usage" | "vocab";
+  mode: Mode | "reading" | "grammar" | "verb" | "restore" | "hear";
   w?: Word;
   prompt: string;
   answers: string[];
@@ -29,7 +33,12 @@ export type Item = {
   hint?: string;
   tokens?: string[];
 };
-export type Session = { title: string; items: Item[]; lesson?: Lesson };
+export type Session = {
+  title: string;
+  items: Item[];
+  lesson?: { id: string };
+  exam?: import("./model").Report["exam"];
+};
 export function grammar(l: Lesson, t: T): Session {
   return {
     title: l.title,

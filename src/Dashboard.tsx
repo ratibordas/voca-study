@@ -97,9 +97,9 @@ export function Dashboard({
   choose: (id: Mode) => void;
   settings: () => void;
 }) {
-  const { b, t, data } = p,
+  const { b, t } = p,
     xp = (b.days[dateKey()]?.right || 0) * XP,
-    ratio = Math.min(xp / data.goal, 1);
+    ratio = Math.min(xp / b.goal, 1);
   const n = Math.min(10, dailyWords(b).length);
   const blocks = {
     daily: (
@@ -149,7 +149,7 @@ export function Dashboard({
             </div>
             <div>
               <h2>
-                {xp} <span>/ {data.goal} XP</span>
+                {xp} <span>/ {b.goal} XP</span>
               </h2>
               <div className="row">
                 <Flame color="#ff9a55" fill="#ff9a55" size={18} />
@@ -170,7 +170,7 @@ export function Dashboard({
             <ChevronRight />
           </button>
         </div>
-        <Modes ids={data.prefs.quick} t={t} words={b.words} choose={choose} />
+        <Modes ids={b.prefs.quick} t={t} words={b.words} choose={choose} />
       </>
     ),
     sets: (
@@ -188,8 +188,8 @@ export function Dashboard({
   };
   return (
     <>
-      {data.prefs.order
-        .filter((id) => !data.prefs.hidden.includes(id))
+      {b.prefs.order
+        .filter((id) => !b.prefs.hidden.includes(id))
         .map((id) => (
           <div className="block" key={id}>
             {blocks[id]}

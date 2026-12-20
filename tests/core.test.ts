@@ -114,8 +114,10 @@ test("verb practice has both forms and a distinct prompt per verb", () => {
 import { dailyWords, defaults } from "../src/model";
 test("old backups use default preferences and invalid home layouts are rejected", () => {
   const data = backup();
+  data.version = 1;
+  Object.assign(data, { english: true, light: false, goal: 25 });
   delete data.prefs;
-  assert.deepEqual(schema.parse(data).prefs, defaults);
+  assert.deepEqual(schema.parse(data).en.prefs, defaults);
   data.prefs = { ...defaults, order: ["quick", "quick", "daily"] };
   assert.equal(schema.safeParse(data).success, false);
 });

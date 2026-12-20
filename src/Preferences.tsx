@@ -1,11 +1,12 @@
+import { Picker } from "./Controls";
 import { ChevronUp, ChevronDown } from "lucide-react";
-import { type Props, type Data, deckName, defaults, levels } from "./model";
+import { type Props, type Book, deckName, defaults, levels } from "./model";
 import { modeIds, modes } from "./practice";
 export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
-  const { data, t, b, save, update } = p;
-  const prefs = data.prefs;
-  const patch = (v: Partial<Data["prefs"]>) =>
-    update({ ...data, prefs: { ...prefs, ...v } });
+  const { data, t, b, save } = p;
+  const prefs = b.prefs;
+  const patch = (v: Partial<Book["prefs"]>) =>
+    save({ ...b, prefs: { ...prefs, ...v } });
   const names = {
     daily: t("Микс и цель", "Mix & goal"),
     quick: t("Быстрый старт", "Quick start"),
@@ -24,44 +25,60 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
     <>
       <label>
         {t("Размер текста", "Text size")}
-        <select
+        <Picker
+          label={t("Размер текста", "Text size")}
           value={prefs.font}
-          onChange={(e) => patch({ font: Number(e.target.value) })}
-        >
-          {[90, 100, 110, 120, 130].map((n) => (
-            <option key={n} value={n}>
-              {n}%
-            </option>
-          ))}
-        </select>
+          options={[90, 100, 110, 120, 130].map((n) => [n, n + "%"])}
+          change={(v) => patch({ font: +v })}
+        />
       </label>
       <label>
+        {t("Произношение", "Pronunciation")}
+        <Picker
+          label={t("Произношение", "Pronunciation")}
+          value={prefs.voice ?? (data.lang === "en" ? "en-US" : "es-ES")}
+          options={
+            data.lang === "en"
+              ? [
+                  ["en-US", "English · US"],
+                  ["en-GB", "English · UK"],
+                ]
+              : [
+                  ["es-ES", "Español · España"],
+                  ["es-AR", "Español · Argentina"],
+                  ["es-MX", "Español · México"],
+                ]
+          }
+          change={(v) => patch({ voice: v as Book["prefs"]["voice"] })}
+        />
+      </label>
+      <small>
+        {t(
+          "Если нужного голоса нет, используется доступный вариант языка.",
+          "If the voice is unavailable, another accent may be used.",
+        )}
+      </small>
+      <label>
         {t("Открывать при запуске", "Start page")}
-        <select
+        <Picker
+          label={t("Открывать при запуске", "Start page")}
           value={prefs.start}
-          onChange={(e) => patch({ start: Number(e.target.value) })}
-        >
-          {titles.map((name, i) => (
-            <option value={i} key={name}>
-              {name}
-            </option>
-          ))}
-        </select>
+          options={titles.map((x, i) => [i, x])}
+          change={(v) => patch({ start: +v })}
+        />
       </label>
       <label>
         {t("Уровень для микса и курсов", "Mix and course level")} ·{" "}
         {data.lang.toUpperCase()}
-        <select
+        <Picker
+          label={t("Уровень", "Level")}
           value={b.level ?? ""}
-          onChange={(e) =>
-            save({ ...b, level: e.target.value as typeof b.level })
-          }
-        >
-          <option value="">{t("Все уровни", "All levels")}</option>
-          {levels.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
+          options={[
+            ["", t("Все уровни", "All levels")],
+            ...levels.map((x) => [x, x] as [string, string]),
+          ]}
+          change={(v) => save({ ...b, level: v as Book["level"] })}
+        />
       </label>
       <details>
         <summary>

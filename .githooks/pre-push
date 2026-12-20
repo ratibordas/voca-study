@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+case "${2-}" in
+  https://github.com/ratibordas/voca-study|https://github.com/ratibordas/voca-study.git|git@github.com:ratibordas/voca-study.git) ;;
+  *) echo "Voca: unexpected destination. Check the remote." >&2; exit 1 ;;
+esac
+npm run check

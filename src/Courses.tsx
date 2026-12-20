@@ -1,3 +1,4 @@
+import { Picker } from "./Controls";
 import { useState } from "react";
 import { motion } from "motion/react";
 import {
@@ -40,7 +41,10 @@ export function Courses({ p, run }: { p: Props; run: Run }) {
   const [term, search] = useState("");
   const [all, showAll] = useState(false);
   const [test, info] = useState<Report["exam"]>();
-  const global = section === "ar" || section === "review";
+  const [filter, narrow] = useState("any"),
+    [region, local] = useState(false);
+  const global =
+    section === "catalog" || section === "ar" || section === "review";
   const library: Unit[] = [
     ...courses[lang],
     ...scenes[lang],
@@ -50,14 +54,16 @@ export function Courses({ p, run }: { p: Props; run: Run }) {
     (l) => (b.results?.[l.id]?.due ?? Infinity) <= Date.now(),
   );
   const catalog =
-    section === "ar"
-      ? argentina
-      : section === "review"
-        ? due
-        : section === "scenes"
-          ? scenes[lang]
-          : courses[lang];
-  const list: Unit[] = term.trim()
+    section === "catalog"
+      ? library
+      : section === "ar"
+        ? argentina
+        : section === "review"
+          ? due
+          : section === "scenes"
+            ? scenes[lang]
+            : courses[lang];
+  const found: Unit[] = term.trim()
     ? library.filter((l) =>
         key(
           [
@@ -70,7 +76,18 @@ export function Courses({ p, run }: { p: Props; run: Run }) {
         ).includes(key(term)),
       )
     : catalog.filter((l) => all || l.level === level);
+  const list = found.filter(
+    (l) =>
+      (!region || "group" in l) &&
+      (filter === "any" ||
+        (filter === "passed"
+          ? b.lessons.includes(l.id)
+          : filter === "due"
+            ? due.includes(l)
+            : !b.lessons.includes(l.id))),
+  );
   const tabs = [
+    ["catalog", t("Все курсы", "All courses")],
     ["grammar", t("Грамматика", "Grammar")],
     ["scenes", t("Ситуации", "Situations")],
     ["verbs", t("Глаголы", "Verbs")],
@@ -79,8 +96,10 @@ export function Courses({ p, run }: { p: Props; run: Run }) {
     ["exam", t("Тесты", "Tests")],
   ];
   function go(id: string) {
+    narrow("any");
+    local(false);
     tab(id);
-    showAll(id === "ar" || id === "review");
+    showAll(id === "catalog" || id === "ar" || id === "review");
     search("");
   }
   const passed = list.filter((x) => b.lessons.includes(x.id)).length;
@@ -103,6 +122,7 @@ export function Courses({ p, run }: { p: Props; run: Run }) {
             )}
           </b>
           <div>
+            {"group" in l && <small>🇦🇷 Argentina · {l.level}</small>}
             <h3>{l.title}</h3>
             <span>{"ru" in l ? t(l.ru, l.en) : l.text}</span>
             {result && (
@@ -165,6 +185,32 @@ export function Courses({ p, run }: { p: Props; run: Run }) {
               </button>
             ))}
           </div>
+        )}
+        {(term || !["exam", "verbs"].includes(section)) && (
+          <>
+            <Picker
+              label={t("Статус урока", "Lesson status")}
+              value={filter}
+              options={[
+                ["any", t("Любой статус", "Any status")],
+                ["new", t("Непройденные", "Unfinished")],
+                ["passed", t("Пройдены", "Passed")],
+                ["due", t("К повторению", "Due")],
+              ]}
+              change={(v) => narrow(String(v))}
+            />
+            {lang === "es" &&
+              (section === "catalog" || section === "review" || term) && (
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    checked={region}
+                    onChange={() => local(!region)}
+                  />
+                  {t("Только Аргентина", "Argentina only")}
+                </label>
+              )}
+          </>
         )}
         <input
           type="search"
@@ -445,21 +491,28 @@ function UnitModal({
               );
             })}
             <div className="row wrap">
-              {(["choice", "type", "order"] as const).map((form, i) => (
-                <button
-                  className={i ? "" : "primary"}
-                  key={form}
-                  onClick={() => run(structures(l, t, form))}
-                >
-                  {
-                    [
-                      t("Выбрать ответ", "Multiple choice"),
-                      t("Вписать ответ", "Type the answer"),
-                      t("Собрать фразы", "Build sentences"),
-                    ][i]
-                  }
-                </button>
-              ))}
+              {(["choice", "type", "order", "proofread", "mixed"] as const).map(
+                (form, i) => (
+                  <button
+                    className={i ? "" : "primary"}
+                    key={form}
+                    onClick={() => run(structures(l, t, form))}
+                  >
+                    {b.extra?.tracks?.[l.id]?.includes(form) && "✓ "}
+                    {
+                      [
+                        t("Выбрать ответ", "Multiple choice"),
+                        t("Вписать ответ", "Type the answer"),
+                        t("Собрать фразы", "Build sentences"),
+                        t("Найти верную фразу", "Choose the correct sentence"),
+                        t("Закрепить", "Consolidate") +
+                          " · " +
+                          3 * l.items.length,
+                      ][i]
+                    }
+                  </button>
+                ),
+              )}
             </div>
           </>
         ) : (

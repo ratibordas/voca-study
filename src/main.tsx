@@ -1,3 +1,7 @@
+import { prepare, snapshot, release } from "./backup";
+import { Program, Library } from "./Program";
+import { LayoutGrid, Compass, LibraryBig } from "lucide-react";
+import { Analytics } from "./Milestones";
 import { SelectionTools } from "./Selection";
 import { Picker, Feedback } from "./Controls";
 import { notify } from "./feedback";
@@ -26,7 +30,6 @@ import "@fontsource-variable/manrope/index.css";
 import "./styles.css";
 import {
   initial,
-  schema,
   storageKey,
   status,
   labels,
@@ -50,7 +53,10 @@ let previous: string | null = null;
 function load() {
   try {
     previous = localStorage.getItem(storageKey);
-    return previous === null ? initial : schema.parse(JSON.parse(previous));
+    if (previous === null) return snapshot(initial);
+    const copy = prepare(previous);
+    if (copy.comparison > 0) return null;
+    return copy.converted;
   } catch {
     return null;
   }
@@ -60,6 +66,8 @@ function App() {
   const [data, set] = useState<Data>(stored ?? initial),
     [page, show] = useState(data[data.lang].prefs.start),
     [deck, change] = useState("");
+  const [menu, openMenu] = useState(false);
+  const [filter, searchModes] = useState("");
   const [settings, config] = useState(false),
     [session, run] = useState<Session>(),
     [selection, select] = useState<Word[]>();
@@ -71,25 +79,40 @@ function App() {
     b = data[lang];
   useEffect(() => {
     document.documentElement.lang = t("ru", "en");
-    document.documentElement.className = b.light ? "light" : "";
+    const mq = matchMedia("(prefers-color-scheme: light)");
+    const apply = () =>
+      document.documentElement.classList.toggle(
+        "light",
+        b.prefs.extra?.autoTheme ? mq.matches : b.light,
+      );
+    apply();
+    mq.addEventListener("change", apply);
     document.documentElement.style.fontSize = (15 * b.prefs.font) / 100 + "px";
     document.documentElement.classList.toggle("compact", b.prefs.compact);
     document.documentElement.classList.toggle("still", b.prefs.still);
+    return () => mq.removeEventListener("change", apply);
   }, [b.light, b.english, b.prefs]);
   useEffect(() => {
     const timer = setInterval(() => reload((n) => n + 1), 30000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (stored && (previous === null || JSON.parse(previous).version === 1))
+    if (
+      stored &&
+      (previous === null ||
+        JSON.parse(previous).version === 1 ||
+        JSON.parse(previous).appVersion !== release)
+    )
       update(stored);
   }, []);
   if (!stored)
     return (
       <main>
         <Feedback t={t} />
-        Не удалось прочитать словарь. Проверь доступ к хранилищу. / Could not
-        read dictionary. Check storage access.
+        Не удалось открыть данные. Возможно, их записала более новая Voca.
+        Скачай исходный файл и импортируй его для проверки совместимости. /
+        Could not open data. A newer version may have saved it. Download the raw
+        file and import it to review compatibility.
         <Backup
           data={data}
           b={b}
@@ -116,7 +139,7 @@ function App() {
         );
         return false;
       }
-      const raw = JSON.stringify(next);
+      const raw = JSON.stringify(snapshot(next));
       localStorage.setItem(storageKey, raw);
       previous = raw;
       set(next);
@@ -139,6 +162,8 @@ function App() {
     update,
   };
   function nav(n: number, id = "") {
+    openMenu(false);
+    searchModes("");
     show(n);
     change(id);
     only(false);
@@ -150,6 +175,8 @@ function App() {
     t("Тренировки", "Practice"),
     t("Курсы", "Courses"),
     t("Прогресс", "Progress"),
+    t("Программа", "Plan"),
+    t("Библиотека", "Library"),
   ];
   const words = b.words.filter(
     (w) => (!deck || w.sets.includes(deck)) && (!review || status(w) === "due"),
@@ -170,13 +197,16 @@ function App() {
               Voca
             </button>
             <nav>
-              {titles.map((s, i) => {
+              {(b.prefs.extra?.nav ?? [0, 1, 2, 3, 4]).map((i) => {
+                const s = titles[i];
                 const Icon = [
                   House,
                   BookMarked,
                   Dumbbell,
                   BookOpen,
                   ChartNoAxesColumn,
+                  Compass,
+                  LibraryBig,
                 ][i];
                 return (
                   <button
@@ -231,9 +261,26 @@ function App() {
                 }
               />
               <button
+                title={t("Все разделы", "All sections")}
+                className="icon"
+                onClick={() => openMenu(true)}
+              >
+                <LayoutGrid />
+              </button>
+              <button
                 title={t("Сменить тему", "Switch theme")}
                 className="icon"
-                onClick={() => p.save({ ...b, light: !b.light })}
+                onClick={() =>
+                  p.save({
+                    ...b,
+                    light:
+                      !document.documentElement.classList.contains("light"),
+                    prefs: {
+                      ...b.prefs,
+                      extra: { ...b.prefs.extra, autoTheme: false },
+                    },
+                  })
+                }
               >
                 {b.light ? <Moon /> : <Sun />}
               </button>
@@ -327,7 +374,20 @@ function App() {
                   {t("Доступно", "Available")} · {words.length}
                 </small>
               </section>
+              <div className="row wrap catalogTools">
+                <input
+                  type="search"
+                  placeholder={t("Найти тренировку", "Find exercise")}
+                  value={filter}
+                  onChange={(e) => searchModes(e.target.value)}
+                />
+                <button onClick={() => nav(6)}>
+                  <LibraryBig />
+                  {titles[6]}
+                </button>
+              </div>
               <Modes
+                filter={filter}
                 t={t}
                 words={words}
                 choose={(m) => begin(practice(m, words, lang, t, limit))}
@@ -335,6 +395,8 @@ function App() {
               <Reading p={p} run={begin} />
             </>
           )}
+          {page === 5 && <Program nav={nav} p={p} run={begin} />}
+          {page === 6 && <Library p={p} run={begin} />}
           {page === 3 && <Courses p={p} run={begin} />}
           {page === 4 && (
             <Progress
@@ -346,6 +408,24 @@ function App() {
             />
           )}
         </motion.main>
+        {menu && (
+          <Modal
+            title={t("Все разделы", "All sections")}
+            close={() => openMenu(false)}
+          >
+            <div className="stack">
+              {titles.map((name, i) => (
+                <button
+                  key={i}
+                  className={page === i ? "primary" : ""}
+                  onClick={() => nav(i)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </Modal>
+        )}
         {settings && (
           <Modal title={t("Настройки", "Settings")} close={() => config(false)}>
             <div className="stack">
@@ -486,6 +566,7 @@ function Progress({ p, review }: { p: Props; review: () => void }) {
   return (
     <>
       <h1>{t("Прогресс", "Progress")}</h1>
+      <Analytics p={p} />
       {!!b.reports?.length && (
         <section className="panel">
           <details>

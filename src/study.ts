@@ -42,9 +42,29 @@ function arrange(sentence: string): Item {
 export function structures(
   lesson: Lesson,
   t: T,
-  form: "choice" | "type" | "order",
-) {
+  form: "choice" | "type" | "order" | "proofread" | "mixed",
+): Session {
   const session = grammar(lesson, t);
+  session.form = form;
+  if (form === "mixed") {
+    session.items = (["choice", "order", "type"] as const).flatMap(
+      (f) => structures(lesson, t, f).items,
+    );
+    return session;
+  }
+  if (form === "proofread") {
+    session.items = session.items.map((q) => {
+      const fill = (v: string) => q.prompt.replace("_", v).trim();
+      return {
+        mode: "reading",
+        prompt: t("Найди верную фразу", "Find the correct sentence"),
+        answers: q.answers.map(fill),
+        options: q.options!.map(fill),
+        hint: q.hint,
+      };
+    });
+    return session;
+  }
   if (form === "choice") return session;
   session.items = session.items.map((q) => {
     const answer = q.answers[0];

@@ -57,6 +57,14 @@ export const modes = (t: T) => ({
     t("Спринт", "Sprint"),
     t("Выбери за 5 секунд", "Choose in 5 seconds"),
   ],
+  proof: [
+    t("Редактор", "Proofreader"),
+    t("Выбери верное написание", "Choose the right spelling"),
+  ],
+  collocation: [
+    t("Сочетания", "Collocations"),
+    t("Собери сочетание", "Build the phrase"),
+  ],
   mix: [t("Микс", "Mix"), t("Разные задания", "Mixed exercises")],
 });
 export type Mode = keyof ReturnType<typeof modes>;

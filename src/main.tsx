@@ -66,7 +66,8 @@ const stored = load();
 function App() {
   const [data, set] = useState<Data>(stored ?? initial),
     [page, show] = useState(data[data.lang].prefs.start),
-    [deck, change] = useState("");
+    [deck, change] = useState(""),
+    [story, openStory] = useState("");
   const [menu, openMenu] = useState(false);
   const [filter, searchModes] = useState("");
   const [settings, config] = useState(false),
@@ -171,7 +172,8 @@ function App() {
     openMenu(false);
     searchModes("");
     show(n);
-    change(id);
+    openStory(n === 6 ? id : "");
+    change(n === 6 ? "" : id);
     only(false);
     window.scrollTo(0, 0);
   }
@@ -340,6 +342,7 @@ function App() {
           )}
           {page === 0 && (
             <Dashboard
+              run={begin}
               p={p}
               nav={nav}
               settings={() => config(true)}
@@ -406,7 +409,7 @@ function App() {
             </>
           )}
           {page === 5 && <Program nav={nav} p={p} run={begin} />}
-          {page === 6 && <Library p={p} run={begin} />}
+          {page === 6 && <Library p={p} run={begin} initialStory={story} />}
           {page === 3 && <Courses p={p} run={begin} />}
           {page === 4 && (
             <Progress

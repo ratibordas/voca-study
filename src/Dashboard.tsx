@@ -1,4 +1,6 @@
-import { Compass, LibraryBig } from "lucide-react";
+import { itinerary } from "./Program";
+import { library, readingLevel } from "./library";
+import type { Session } from "./practice";
 import { Medal } from "./Milestones";
 import { XP, dailyWords } from "./model";
 import {
@@ -99,28 +101,32 @@ export function Dashboard({
   nav,
   choose,
   settings,
+  run,
 }: {
   p: Props;
   nav: (n: number, id?: string) => void;
   choose: (id: Mode) => void;
   settings: () => void;
+  run: (s: Session) => void;
 }) {
   const { b, t } = p,
     xp = (b.days[dateKey()]?.right || 0) * XP,
     ratio = Math.min(xp / b.goal, 1);
   const n = Math.min(10, dailyWords(b).length);
+  const plan = b.extra?.program;
+  const lang = p.data.lang;
+  const schedule = plan ? itinerary(b, lang, t, plan) : undefined;
+  const next = schedule?.tasks[0];
+  const level = readingLevel(b);
+  const stories = library(lang).filter((s) => s.level === level);
+  const unseen = stories.filter((s) => !b.lessons.includes(s.id));
+  const story = unseen[0] ?? stories[0];
+  const completed = stories.length - unseen.length;
+  const done = schedule?.done.length ?? 0;
+  const total = done + (schedule?.tasks.length ?? 0);
+
   return (
     <>
-      <div className="row shortcutsHome">
-        <button className="link" onClick={() => nav(5)}>
-          <Compass size={18} />
-          {t("Моя программа", "My plan")}
-        </button>
-        <button className="link" onClick={() => nav(6)}>
-          <LibraryBig size={18} />
-          {t("Библиотека", "Library")}
-        </button>
-      </div>
       <div className="block">
         <div className="top">
           <div className="heroStack">
@@ -182,6 +188,77 @@ export function Dashboard({
             <Week b={b} t={t} />
           </div>
         </div>
+      </div>
+      <div className="homeWidgets">
+        <section className="panel homeWidget planWidget">
+          <img
+            src={plan?.focus === "argentina" ? "./andes.svg" : "./route.svg"}
+            alt=""
+          />
+          <button className="widgetTitle" onClick={() => nav(5)}>
+            {t("Моя программа", "My plan")}
+            <ChevronRight size={18} />
+          </button>
+          {plan && schedule ? (
+            <>
+              <small>
+                {plan.level} · {t("Сегодня", "Today")} {done}/{total}
+              </small>
+              <progress
+                aria-label={t("План на сегодня", "Today's plan")}
+                value={done}
+                max={total || 1}
+              />
+              {next ? (
+                <button
+                  className="link widgetAction"
+                  onClick={() => run({ ...next.go(), plan: next.id })}
+                >
+                  <Play size={15} fill="currentColor" />
+                  {next.name}
+                </button>
+              ) : (
+                <b className="row">
+                  <Check size={18} />
+                  {t("План выполнен", "Plan complete")}
+                </b>
+              )}
+            </>
+          ) : (
+            <>
+              <small>
+                {t("5, 10 или 20 минут в день", "5, 10 or 20 minutes a day")}
+              </small>
+              <button className="link widgetAction" onClick={() => nav(5)}>
+                {t("Составить план", "Build a plan")}
+                <ArrowUpRight size={17} />
+              </button>
+            </>
+          )}
+        </section>
+        <section className="panel homeWidget readingWidget">
+          <img src="./books.svg" alt="" />
+          <button className="widgetTitle" onClick={() => nav(6)}>
+            {t("Библиотека", "Library")}
+            <ChevronRight size={18} />
+          </button>
+          <small>
+            {level} · {t("Пройдено", "Completed")} {completed}/{stories.length}
+          </small>
+          <progress
+            aria-label={t("Тексты уровня", "Level reading")}
+            value={completed}
+            max={stories.length}
+          />
+          <button
+            className="link widgetAction"
+            onClick={() => nav(6, story.id)}
+          >
+            {!unseen.length && t("Повторить · ", "Review · ")}
+            {story.title}
+            <ArrowUpRight size={17} />
+          </button>
+        </section>
       </div>
       <div className="block">
         <div className="sectionHead">

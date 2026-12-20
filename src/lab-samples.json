@@ -1,0 +1,1322 @@
+[
+  {
+    "lang": "en",
+    "term": "bank",
+    "sentence": "She opened an account at the bank.",
+    "choices": [
+      "банк",
+      "берег"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "bank",
+    "sentence": "A boat was tied to the river bank.",
+    "choices": [
+      "банк",
+      "берег"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "bank",
+    "sentence": "A boat was tied to the river bank.",
+    "choices": [
+      "банк",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "bat",
+    "sentence": "A bat flew out of the cave.",
+    "choices": [
+      "бита",
+      "летучая мышь"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "bat",
+    "sentence": "He hit the ball with a wooden bat.",
+    "choices": [
+      "бита",
+      "летучая мышь"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "bat",
+    "sentence": "He hit the ball with a wooden bat.",
+    "choices": [
+      "летучая мышь",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "light",
+    "sentence": "Light entered through a crack.",
+    "choices": [
+      "свет",
+      "лёгкий"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "light",
+    "sentence": "My suitcase is very light.",
+    "choices": [
+      "свет",
+      "лёгкий"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "light",
+    "sentence": "My suitcase is very light.",
+    "choices": [
+      "свет",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "match",
+    "sentence": "Our team won the match.",
+    "choices": [
+      "спичка",
+      "матч"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "match",
+    "sentence": "She lit a match in the dark.",
+    "choices": [
+      "спичка",
+      "матч"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "match",
+    "sentence": "She lit a match in the dark.",
+    "choices": [
+      "матч",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "spring",
+    "sentence": "Flowers appear in spring.",
+    "choices": [
+      "весна",
+      "пружина"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "spring",
+    "sentence": "The spring inside the pen broke.",
+    "choices": [
+      "весна",
+      "пружина"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "spring",
+    "sentence": "The spring inside the pen broke.",
+    "choices": [
+      "весна",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "date",
+    "sentence": "What is your date of birth?",
+    "choices": [
+      "финик",
+      "дата"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "date",
+    "sentence": "I ate a dried date.",
+    "choices": [
+      "финик",
+      "дата"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "date",
+    "sentence": "I ate a dried date.",
+    "choices": [
+      "дата",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "watch",
+    "sentence": "My watch is five minutes slow.",
+    "choices": [
+      "часы",
+      "наблюдать"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "watch",
+    "sentence": "We watch birds at dawn.",
+    "choices": [
+      "часы",
+      "наблюдать"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "watch",
+    "sentence": "We watch birds at dawn.",
+    "choices": [
+      "часы",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "seal",
+    "sentence": "A seal swam under the ice.",
+    "choices": [
+      "печать",
+      "тюлень"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "seal",
+    "sentence": "The document bears an official seal.",
+    "choices": [
+      "печать",
+      "тюлень"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "seal",
+    "sentence": "The document bears an official seal.",
+    "choices": [
+      "тюлень",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "fair",
+    "sentence": "We sold cakes at the fair.",
+    "choices": [
+      "ярмарка",
+      "справедливый"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "fair",
+    "sentence": "He is a fair judge.",
+    "choices": [
+      "ярмарка",
+      "справедливый"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "fair",
+    "sentence": "He is a fair judge.",
+    "choices": [
+      "ярмарка",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "bark",
+    "sentence": "I touched the tree bark.",
+    "choices": [
+      "лай",
+      "кора"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "bark",
+    "sentence": "The dog gave a loud bark.",
+    "choices": [
+      "лай",
+      "кора"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "bark",
+    "sentence": "The dog gave a loud bark.",
+    "choices": [
+      "кора",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "en",
+    "term": "file",
+    "sentence": "Upload this file to the folder.",
+    "choices": [
+      "файл",
+      "напильник"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "file",
+    "sentence": "Use a metal file to smooth the edge.",
+    "choices": [
+      "файл",
+      "напильник"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "wave",
+    "sentence": "A giant wave hit the pier.",
+    "choices": [
+      "махать",
+      "волна"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "wave",
+    "sentence": "We wave goodbye to the children.",
+    "choices": [
+      "махать",
+      "волна"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "jam",
+    "sentence": "I spread cherry jam on toast.",
+    "choices": [
+      "варенье",
+      "затор"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "jam",
+    "sentence": "A traffic jam delayed us.",
+    "choices": [
+      "варенье",
+      "затор"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "letter",
+    "sentence": "I mailed a letter to Ana.",
+    "choices": [
+      "буква",
+      "письмо"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "letter",
+    "sentence": "Which letter comes after B?",
+    "choices": [
+      "буква",
+      "письмо"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "ring",
+    "sentence": "She wears a silver ring.",
+    "choices": [
+      "кольцо",
+      "звонить"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "ring",
+    "sentence": "Please ring the bell.",
+    "choices": [
+      "кольцо",
+      "звонить"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "book",
+    "sentence": "I finished the last chapter of the book.",
+    "choices": [
+      "бронировать",
+      "книга"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "book",
+    "sentence": "We need to book a room.",
+    "choices": [
+      "бронировать",
+      "книга"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "train",
+    "sentence": "The train stops in York.",
+    "choices": [
+      "поезд",
+      "тренироваться"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "train",
+    "sentence": "We train every night for the race.",
+    "choices": [
+      "поезд",
+      "тренироваться"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "mean",
+    "sentence": "What does this word mean?",
+    "choices": [
+      "скупой",
+      "значить"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "mean",
+    "sentence": "He is too mean to leave a tip.",
+    "choices": [
+      "скупой",
+      "значить"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "right",
+    "sentence": "You have a right to speak.",
+    "choices": [
+      "право",
+      "правильный"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "right",
+    "sentence": "That is the right answer.",
+    "choices": [
+      "право",
+      "правильный"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "fine",
+    "sentence": "She paid a parking fine.",
+    "choices": [
+      "тонкий",
+      "штраф"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "fine",
+    "sentence": "Draw a fine line in pencil.",
+    "choices": [
+      "тонкий",
+      "штраф"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "banco",
+    "sentence": "Pedí un préstamo en el banco.",
+    "choices": [
+      "банк",
+      "скамейка"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "banco",
+    "sentence": "Me senté en un banco del parque.",
+    "choices": [
+      "банк",
+      "скамейка"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "banco",
+    "sentence": "Me senté en un banco del parque.",
+    "choices": [
+      "банк",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "gato",
+    "sentence": "El gato está maullando.",
+    "choices": [
+      "домкрат",
+      "кот"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "gato",
+    "sentence": "Usé el gato para levantar el coche.",
+    "choices": [
+      "домкрат",
+      "кот"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "gato",
+    "sentence": "Usé el gato para levantar el coche.",
+    "choices": [
+      "кот",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "vela",
+    "sentence": "Apagué la vela de la tarta.",
+    "choices": [
+      "свеча",
+      "парус"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "vela",
+    "sentence": "El viento llenó la vela del barco.",
+    "choices": [
+      "свеча",
+      "парус"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "vela",
+    "sentence": "El viento llenó la vela del barco.",
+    "choices": [
+      "свеча",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "copa",
+    "sentence": "Bebí una copa de vino.",
+    "choices": [
+      "крона",
+      "бокал"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "copa",
+    "sentence": "El nido está en la copa del árbol.",
+    "choices": [
+      "крона",
+      "бокал"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "copa",
+    "sentence": "El nido está en la copa del árbol.",
+    "choices": [
+      "бокал",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "planta",
+    "sentence": "Esta planta necesita agua.",
+    "choices": [
+      "растение",
+      "этаж"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "planta",
+    "sentence": "Vivo en la tercera planta.",
+    "choices": [
+      "растение",
+      "этаж"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "planta",
+    "sentence": "Vivo en la tercera planta.",
+    "choices": [
+      "растение",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "llama",
+    "sentence": "La llama pastaba en los Andes.",
+    "choices": [
+      "пламя",
+      "лама"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "llama",
+    "sentence": "La llama de la vela se apagó.",
+    "choices": [
+      "пламя",
+      "лама"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "llama",
+    "sentence": "La llama de la vela se apagó.",
+    "choices": [
+      "лама",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "cura",
+    "sentence": "El cura entró en la iglesia.",
+    "choices": [
+      "священник",
+      "лечение"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cura",
+    "sentence": "Buscan una cura para la enfermedad.",
+    "choices": [
+      "священник",
+      "лечение"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cura",
+    "sentence": "Buscan una cura para la enfermedad.",
+    "choices": [
+      "священник",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "sierra",
+    "sentence": "Corto la tabla con una sierra.",
+    "choices": [
+      "горная цепь",
+      "пила"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "sierra",
+    "sentence": "Pasamos el verano en la sierra.",
+    "choices": [
+      "горная цепь",
+      "пила"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "sierra",
+    "sentence": "Pasamos el verano en la sierra.",
+    "choices": [
+      "пила",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "capital",
+    "sentence": "Lima es la capital de Perú.",
+    "choices": [
+      "столица",
+      "капитал"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "capital",
+    "sentence": "Invirtió su capital en una empresa.",
+    "choices": [
+      "столица",
+      "капитал"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "capital",
+    "sentence": "Invirtió su capital en una empresa.",
+    "choices": [
+      "столица",
+      "шкаф"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "ratón",
+    "sentence": "El ratón se comió el queso.",
+    "choices": [
+      "компьютерная мышь",
+      "мышь"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "ratón",
+    "sentence": "Haz clic con el ratón del ordenador.",
+    "choices": [
+      "компьютерная мышь",
+      "мышь"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "ratón",
+    "sentence": "Haz clic con el ratón del ordenador.",
+    "choices": [
+      "мышь",
+      "перерыв"
+    ],
+    "expected": 0,
+    "kind": "none"
+  },
+  {
+    "lang": "es",
+    "term": "carta",
+    "sentence": "Envié una carta por correo.",
+    "choices": [
+      "письмо",
+      "меню"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "carta",
+    "sentence": "El camarero nos trajo la carta.",
+    "choices": [
+      "письмо",
+      "меню"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "tiempo",
+    "sentence": "No tengo tiempo para leer.",
+    "choices": [
+      "погода",
+      "время"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "tiempo",
+    "sentence": "Hoy hace buen tiempo.",
+    "choices": [
+      "погода",
+      "время"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cola",
+    "sentence": "Hicimos cola para entrar.",
+    "choices": [
+      "очередь",
+      "хвост"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cola",
+    "sentence": "El perro mueve la cola.",
+    "choices": [
+      "очередь",
+      "хвост"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "sal",
+    "sentence": "La sopa necesita sal.",
+    "choices": [
+      "выйди",
+      "соль"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "sal",
+    "sentence": "Sal de aquí ahora mismo.",
+    "choices": [
+      "выйди",
+      "соль"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "camino",
+    "sentence": "El camino está cerrado.",
+    "choices": [
+      "дорога",
+      "я иду"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "camino",
+    "sentence": "Yo camino hasta la escuela cada día.",
+    "choices": [
+      "дорога",
+      "я иду"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cara",
+    "sentence": "Me lavo la cara.",
+    "choices": [
+      "дорогая",
+      "лицо"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cara",
+    "sentence": "La entrada es muy cara.",
+    "choices": [
+      "дорогая",
+      "лицо"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "parte",
+    "sentence": "Solo leí una parte del libro.",
+    "choices": [
+      "часть",
+      "сводка"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "parte",
+    "sentence": "Escuché el parte meteorológico.",
+    "choices": [
+      "часть",
+      "сводка"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cuenta",
+    "sentence": "Pide la cuenta al camarero.",
+    "choices": [
+      "бусина",
+      "счёт"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "cuenta",
+    "sentence": "Se cayó una cuenta del collar.",
+    "choices": [
+      "бусина",
+      "счёт"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "muñeca",
+    "sentence": "Mi hija juega con una muñeca.",
+    "choices": [
+      "кукла",
+      "запястье"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "muñeca",
+    "sentence": "Me duele la muñeca al escribir.",
+    "choices": [
+      "кукла",
+      "запястье"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "vino",
+    "sentence": "Pedimos una botella de vino.",
+    "choices": [
+      "пришёл",
+      "вино"
+    ],
+    "expected": 2,
+    "kind": "context"
+  },
+  {
+    "lang": "es",
+    "term": "vino",
+    "sentence": "Pedro vino a casa ayer.",
+    "choices": [
+      "пришёл",
+      "вино"
+    ],
+    "expected": 1,
+    "kind": "context"
+  },
+  {
+    "lang": "en",
+    "term": "water",
+    "sentence": "I drink water at lunch.",
+    "choices": [
+      "вода",
+      "хлеб"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "bread",
+    "sentence": "We bake bread here.",
+    "choices": [
+      "автобус",
+      "хлеб"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "door",
+    "sentence": "Please close the door.",
+    "choices": [
+      "дверь",
+      "река"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "winter",
+    "sentence": "We ski in winter.",
+    "choices": [
+      "стол",
+      "зима"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "milk",
+    "sentence": "Add some milk to your tea.",
+    "choices": [
+      "молоко",
+      "ключ"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "moon",
+    "sentence": "The moon is bright tonight.",
+    "choices": [
+      "стул",
+      "луна"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "dog",
+    "sentence": "The dog is barking.",
+    "choices": [
+      "собака",
+      "книга"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "airport",
+    "sentence": "We met at the airport.",
+    "choices": [
+      "яблоко",
+      "аэропорт"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "apple",
+    "sentence": "She ate an apple.",
+    "choices": [
+      "яблоко",
+      "река"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "en",
+    "term": "sister",
+    "sentence": "My sister is twenty.",
+    "choices": [
+      "поезд",
+      "сестра"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "agua",
+    "sentence": "Bebo agua fría.",
+    "choices": [
+      "вода",
+      "хлеб"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "pan",
+    "sentence": "Comemos pan cada día.",
+    "choices": [
+      "автобус",
+      "хлеб"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "puerta",
+    "sentence": "Cierra la puerta.",
+    "choices": [
+      "дверь",
+      "река"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "invierno",
+    "sentence": "Nieva en invierno.",
+    "choices": [
+      "стол",
+      "зима"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "leche",
+    "sentence": "Quiero café con leche.",
+    "choices": [
+      "молоко",
+      "ключ"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "luna",
+    "sentence": "Hoy brilla la luna.",
+    "choices": [
+      "стул",
+      "луна"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "perro",
+    "sentence": "El perro ladra.",
+    "choices": [
+      "собака",
+      "книга"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "aeropuerto",
+    "sentence": "Llegamos al aeropuerto.",
+    "choices": [
+      "яблоко",
+      "аэропорт"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "manzana",
+    "sentence": "Como una manzana.",
+    "choices": [
+      "яблоко",
+      "река"
+    ],
+    "expected": 1,
+    "kind": "simple"
+  },
+  {
+    "lang": "es",
+    "term": "hermana",
+    "sentence": "Mi hermana estudia.",
+    "choices": [
+      "поезд",
+      "сестра"
+    ],
+    "expected": 2,
+    "kind": "simple"
+  }
+]

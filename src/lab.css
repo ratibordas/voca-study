@@ -1,0 +1,47 @@
+#lab {
+  max-width: 780px;
+  padding: 36px 20px;
+  margin: auto;
+}
+#lab h1 {
+  margin: 32px 0 18px;
+}
+#lab p {
+  margin: 16px 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+#lab select {
+  background: var(--dim);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+}
+#lab .panel {
+  padding: clamp(14px, 4vw, 32px);
+  gap: 21px;
+  min-width: 0;
+}
+#lab .labChoice {
+  padding: 8px 13px;
+  border-radius: 24px;
+  background: var(--button);
+}
+#lab .chosen {
+  background: var(--mint);
+  color: var(--dim);
+}
+#lab .stack {
+  display: flex;
+  flex-direction: column;
+}
+#lab b {
+  color: var(--mint);
+}
+#lab button {
+  white-space: normal;
+}

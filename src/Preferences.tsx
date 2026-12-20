@@ -1,5 +1,4 @@
 import { Picker } from "./Controls";
-import { ChevronUp, ChevronDown } from "lucide-react";
 import { type Props, type Book, deckName, defaults, levels } from "./model";
 import { modeIds, modes } from "./practice";
 export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
@@ -7,16 +6,6 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
   const prefs = b.prefs;
   const patch = (v: Partial<Book["prefs"]>) =>
     save({ ...b, prefs: { ...prefs, ...v } });
-  const names = {
-    daily: t("Микс и цель", "Mix & goal"),
-    quick: t("Быстрый старт", "Quick start"),
-    sets: t("Мои наборы", "My sets"),
-  };
-  function move(i: number, n: number) {
-    const order = [...prefs.order];
-    [order[i], order[n]] = [order[n], order[i]];
-    patch({ order });
-  }
   function toggle<T>(items: T[], x: T) {
     return items.includes(x) ? items.filter((y) => y !== x) : [...items, x];
   }
@@ -84,48 +73,9 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
       </label>
       <details>
         <summary>
-          {t("Главная и быстрый старт", "Home and quick start")}
+          {t("Упражнения быстрого старта", "Quick start exercises")} ·{" "}
+          {prefs.quick.length}/4
         </summary>
-        <p>
-          {t(
-            "Покажи нужные блоки и расставь их по порядку.",
-            "Choose and reorder your sections.",
-          )}
-        </p>
-        {prefs.order.map((id, i) => (
-          <div className="row" key={id}>
-            <label className="row">
-              <input
-                type="checkbox"
-                checked={!prefs.hidden.includes(id)}
-                disabled={
-                  prefs.hidden.length === 2 && !prefs.hidden.includes(id)
-                }
-                onChange={() => patch({ hidden: toggle(prefs.hidden, id) })}
-              />
-              {names[id]}
-            </label>
-            <button
-              className="icon push"
-              title={t("Выше", "Up")}
-              disabled={!i}
-              onClick={() => move(i, i - 1)}
-            >
-              <ChevronUp />
-            </button>
-            <button
-              className="icon"
-              title={t("Ниже", "Down")}
-              disabled={i === 2}
-              onClick={() => move(i, i + 1)}
-            >
-              <ChevronDown />
-            </button>
-          </div>
-        ))}
-        <h3>
-          {names.quick} · {prefs.quick.length}/4
-        </h3>
         {modeIds
           .filter((id) => !["proof", "collocation"].includes(id))
           .map((id) => (

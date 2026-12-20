@@ -39,14 +39,20 @@ test("plan, fullscreen and library in both profiles", async ({ page }) => {
   await click("C1");
   await expect(page.locator(".course")).toHaveCount(2);
 });
-test("reorder, replace navigation and edit card fields", async ({ page }) => {
-  const daily = page.locator('[data-section="daily"]');
-  const quick = page.locator('[data-section="quick"]');
-  await daily.locator(".grip").dragTo(quick);
-  await expect(page.locator(".sortable").first()).toHaveAttribute(
-    "data-section",
-    "quick",
-  );
+test("fixed sections, replace navigation and edit card fields", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const k = "voca-study-v1",
+      d = JSON.parse(localStorage.getItem(k)!);
+    d.en.prefs.hidden = ["daily", "sets"];
+    d.en.prefs.order = ["quick", "sets", "daily"];
+    localStorage.setItem(k, JSON.stringify(d));
+  });
+  await page.reload();
+  await expect(page.locator(".block")).toHaveCount(3);
+  await expect(page.locator(".block").first()).toContainText("Ежедневный микс");
+  await expect(page.locator(".grip")).toHaveCount(0);
   await page.getByTitle("Настройки", { exact: true }).click();
   await page.getByText("Панель навигации").click();
   await page.getByRole("combobox", { name: "Раздел 3" }).click();

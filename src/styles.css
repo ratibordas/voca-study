@@ -129,7 +129,6 @@ button svg,
   background: #97f5d6;
 }
 .link,
-.link:not(:disabled):hover,
 summary,
 a {
   background: none;
@@ -137,6 +136,12 @@ a {
   padding: 6px 0;
   font-weight: 700;
   gap: 5px;
+}
+.term:not(:disabled):hover,
+.brand:not(:disabled):hover,
+.link:not(:disabled):hover,
+nav button:not(:disabled):hover {
+  background: none;
 }
 .link:hover {
   text-decoration: underline;
@@ -251,8 +256,7 @@ main {
   height: 84px;
   gap: 20px;
 }
-.brand,
-.brand:not(:disabled):hover {
+.brand {
   padding: 0;
   background: none;
   font-size: 2rem;
@@ -263,8 +267,7 @@ nav {
   height: 100%;
   gap: clamp(12px, 2vw, 32px);
 }
-nav button,
-nav button:not(:disabled):hover {
+nav button {
   height: 100%;
   position: relative;
   background: none;
@@ -304,6 +307,14 @@ nav .active {
   font-size: 1.3333rem;
 }
 
+.upload {
+  overflow: hidden;
+}
+.upload input[type="file"] {
+  padding: 0;
+  border: 0;
+  font-size: 0;
+}
 .upload input {
   position: absolute;
   inset: 0;
@@ -409,9 +420,6 @@ section {
 }
 .goal h3 {
   font-size: 1.3333rem;
-}
-.goal .icon {
-  margin-right: -8px;
 }
 .xp {
   gap: 18px;
@@ -612,8 +620,7 @@ progress::-webkit-progress-value {
   border-top: 1px solid var(--line);
   padding: 11px 0;
 }
-.term,
-.term:not(:disabled):hover {
+.term {
   background: none;
   padding: 5px;
   display: grid;
@@ -1092,7 +1099,7 @@ dialog .arrow {
     grid-template-columns: 1fr 1fr;
   }
   .filters .picker {
-    flex: 1;
+    flex: 1 1 auto;
     padding: 10px 6px;
     font-size: 0.8667rem;
   }
@@ -1220,12 +1227,6 @@ dialog .arrow {
   }
 }
 
-.block + .block > .top {
-  margin-top: 30px;
-}
-.block:first-child > .sectionHead {
-  margin-top: 0;
-}
 .still *:not(.countdown) {
   animation: none !important;
   transition: none !important;
@@ -1243,7 +1244,9 @@ dialog .arrow {
 }
 @media (max-width: 800px) {
   nav button {
-    font-size: min(0.74rem, 2.68vw);
+    font-size: min(0.74rem, 3vw);
+    min-width: 0;
+    line-height: 1.2;
   }
 }
 @media (max-width: 500px) {
@@ -1514,7 +1517,7 @@ kbd {
 .catalogTools {
   margin-bottom: 20px;
 }
-.catalogTools input {
+.catalogTools input[type="search"] {
   width: min(100%, 315px);
 }
 .catalogTools .row {
@@ -1651,7 +1654,7 @@ kbd {
   .lessonGrid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .catalogTools input {
+  .catalogTools input[type="search"] {
     width: 100%;
   }
   .courseTabs button {
@@ -1688,6 +1691,7 @@ kbd {
   }
   .catalogTools .row {
     width: 100%;
+    min-height: 40px;
   }
   .catalogTools button {
     flex-grow: 1;
@@ -1760,30 +1764,6 @@ dialog::backdrop {
   gap: 20px;
   margin: 0 0 12px;
 }
-.sortable {
-  position: relative;
-  transition:
-    opacity 0.2s,
-    outline 0.2s;
-}
-.sortable .grip {
-  position: absolute;
-  top: 8px;
-  left: -33px;
-  cursor: grab;
-  touch-action: none;
-  color: var(--muted);
-  width: 31px;
-  z-index: 2;
-}
-.sortable.moving {
-  opacity: 0.55;
-}
-.sortable.dropHere {
-  outline: 2px dashed var(--mint);
-  outline-offset: 4px;
-  border-radius: 20px;
-}
 dialog.focused {
   inset: 0;
   margin: 0;
@@ -1803,18 +1783,6 @@ dialog.focused {
 dialog input {
   min-width: 0;
 }
-@media (max-width: 1240px) {
-  .sortable .grip {
-    left: -12px;
-    top: -13px;
-    border-radius: 12px;
-    background: var(--panel);
-    height: 32px;
-  }
-  .sortable .sectionHead {
-    padding-left: 21px;
-  }
-}
 @media (max-width: 600px) {
   .shortcutsHome {
     gap: 10px;
@@ -1831,13 +1799,6 @@ dialog input {
   }
   .bar {
     gap: 5px;
-  }
-  .sortable .sectionHead {
-    padding-left: 18px;
-  }
-  .sortable .grip {
-    left: -9px;
-    top: -18px;
   }
   .shortcutsHome {
     margin-bottom: 22px;
@@ -1859,5 +1820,37 @@ dialog input {
       env(safe-area-inset-left),
       env(safe-area-inset-right)
     );
+  }
+}
+
+@media (max-width: 440px) {
+  .bar .brand {
+    font-size: min(1.65rem, 8vw);
+    gap: 5px;
+  }
+  .bar .language {
+    margin-right: 0;
+  }
+  .catalogTools input[type="search"] {
+    padding-inline: 10px;
+  }
+  .catalogTools label.row {
+    gap: 10px;
+  }
+  .filters .picker {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .shortcutsHome {
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .shortcutsHome .link {
+    font-size: min(0.82rem, 4.5vw);
+  }
+  .toolbar label.row {
+    flex-wrap: wrap;
   }
 }

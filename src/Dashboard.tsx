@@ -1,5 +1,4 @@
-import { Compass, LibraryBig, GripVertical } from "lucide-react";
-import { useState } from "react";
+import { Compass, LibraryBig } from "lucide-react";
 import { Medal } from "./Milestones";
 import { XP, dailyWords } from "./model";
 import {
@@ -110,95 +109,6 @@ export function Dashboard({
     xp = (b.days[dateKey()]?.right || 0) * XP,
     ratio = Math.min(xp / b.goal, 1);
   const n = Math.min(10, dailyWords(b).length);
-  const [drag, move] = useState<string>();
-  const blocks = {
-    daily: (
-      <div className="top">
-        <div className="heroStack">
-          <div className="hero">
-            <div className="tag">
-              <Star size={16} fill="currentColor" />
-              {t("Тренировка дня", "Daily practice")}
-            </div>
-            <h1>{t("Ежедневный микс", "Daily mix")}</h1>
-            <div className="meta">
-              <Layers />
-              {n} {t("заданий", "tasks")}
-              <i />
-              <Timer />
-              ~5 {t("мин", "min")}
-            </div>
-            <button onClick={() => (n ? choose("mix") : nav(1))}>
-              <Play size={17} fill="currentColor" />
-              {n
-                ? t("Начать тренировку", "Start practice")
-                : t("В словарь", "Dictionary")}
-            </button>
-          </div>
-          <Medal b={b} t={t} />
-        </div>
-        <div className="goal panel">
-          <div className="row between">
-            <h3>{t("Цель на день", "Daily goal")}</h3>
-            <button
-              className="icon"
-              onClick={settings}
-              title={t("Настроить цель", "Set goal")}
-            >
-              <Settings2 />
-            </button>
-          </div>
-          <div className="row xp">
-            <div
-              className="ring"
-              style={{
-                background:
-                  "conic-gradient(var(--mint) " +
-                  ratio * 360 +
-                  "deg,var(--line) 0)",
-              }}
-            >
-              <Zap size={30} fill="currentColor" />
-            </div>
-            <div>
-              <h2>
-                {xp} <span>/ {b.goal} XP</span>
-              </h2>
-              <div className="row">
-                <Flame color="#ff9a55" fill="#ff9a55" size={18} />
-                {t("Дней подряд", "Day streak")} · {streak(b)}
-              </div>
-            </div>
-          </div>
-          <Week b={b} t={t} />
-        </div>
-      </div>
-    ),
-    quick: (
-      <>
-        <div className="sectionHead">
-          <h2>{t("Быстрый старт", "Quick start")}</h2>
-          <button className="link" onClick={() => nav(2)}>
-            {t("Все тренировки", "All activities")}
-            <ChevronRight />
-          </button>
-        </div>
-        <Modes ids={b.prefs.quick} t={t} words={b.words} choose={choose} />
-      </>
-    ),
-    sets: (
-      <>
-        <div className="sectionHead">
-          <h2>{t("Мои наборы", "My sets")}</h2>
-          <button className="link" onClick={() => nav(1, "*")}>
-            {t("Все наборы", "All sets")}
-            <ChevronRight />
-          </button>
-        </div>
-        <Sets b={b} t={t} open={(id) => nav(1, id)} short />
-      </>
-    ),
-  };
   return (
     <>
       <div className="row shortcutsHome">
@@ -211,62 +121,88 @@ export function Dashboard({
           {t("Библиотека", "Library")}
         </button>
       </div>
-      {b.prefs.order
-        .filter((id) => !b.prefs.hidden.includes(id))
-        .map((id) => (
-          <div
-            className={"block sortable " + (drag === id ? "moving" : "")}
-            data-section={id}
-            key={id}
-          >
-            {b.prefs.hidden.length < 2 && (
+      <div className="block">
+        <div className="top">
+          <div className="heroStack">
+            <div className="hero">
+              <div className="tag">
+                <Star size={16} fill="currentColor" />
+                {t("Тренировка дня", "Daily practice")}
+              </div>
+              <h1>{t("Ежедневный микс", "Daily mix")}</h1>
+              <div className="meta">
+                <Layers />
+                {n} {t("заданий", "tasks")}
+                <i />
+                <Timer />
+                ~5 {t("мин", "min")}
+              </div>
+              <button onClick={() => (n ? choose("mix") : nav(1))}>
+                <Play size={17} fill="currentColor" />
+                {n
+                  ? t("Начать тренировку", "Start practice")
+                  : t("В словарь", "Dictionary")}
+              </button>
+            </div>
+            <Medal b={b} t={t} />
+          </div>
+          <div className="goal panel">
+            <div className="row between">
+              <h3>{t("Цель на день", "Daily goal")}</h3>
               <button
-                className="grip icon"
-                aria-label={t("Переместить блок", "Move section") + " " + id}
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  move(id);
-                }}
-                onPointerCancel={() => move(undefined)}
-                onPointerMove={(e) => {
-                  if (drag !== id) return;
-                  const target = document
-                    .elementFromPoint(e.clientX, e.clientY)
-                    ?.closest<HTMLElement>("[data-section]");
-                  document
-                    .querySelectorAll(".dropHere")
-                    .forEach((x) => x.classList.remove("dropHere"));
-                  if (target && target.dataset.section !== id)
-                    target.classList.add("dropHere");
-                  if (e.clientY < 65) window.scrollBy(0, -14);
-                  if (e.clientY > innerHeight - 75) window.scrollBy(0, 14);
-                }}
-                onPointerUp={(e) => {
-                  move(undefined);
-                  const to = document
-                    .elementFromPoint(e.clientX, e.clientY)
-                    ?.closest<HTMLElement>("[data-section]")?.dataset.section;
-                  document
-                    .querySelectorAll(".dropHere")
-                    .forEach((x) => x.classList.remove("dropHere"));
-                  const order = [...b.prefs.order],
-                    i = order.indexOf(to as typeof id);
-                  if (i >= 0 && id !== to) {
-                    order.splice(order.indexOf(id), 1);
-                    order.splice(i, 0, id);
-                    p.save({ ...b, prefs: { ...b.prefs, order } });
-                  }
-                }}
-                onClick={(e) => {
-                  if (!e.detail) settings();
+                className="icon"
+                onClick={settings}
+                title={t("Настроить цель", "Set goal")}
+              >
+                <Settings2 />
+              </button>
+            </div>
+            <div className="row xp">
+              <div
+                className="ring"
+                style={{
+                  background:
+                    "conic-gradient(var(--mint) " +
+                    ratio * 360 +
+                    "deg,var(--line) 0)",
                 }}
               >
-                <GripVertical size={17} />
-              </button>
-            )}
-            {blocks[id]}
+                <Zap size={30} fill="currentColor" />
+              </div>
+              <div>
+                <h2>
+                  {xp} <span>/ {b.goal} XP</span>
+                </h2>
+                <div className="row">
+                  <Flame color="#ff9a55" fill="#ff9a55" size={18} />
+                  {t("Дней подряд", "Day streak")} · {streak(b)}
+                </div>
+              </div>
+            </div>
+            <Week b={b} t={t} />
           </div>
-        ))}
+        </div>
+      </div>
+      <div className="block">
+        <div className="sectionHead">
+          <h2>{t("Быстрый старт", "Quick start")}</h2>
+          <button className="link" onClick={() => nav(2)}>
+            {t("Все тренировки", "All activities")}
+            <ChevronRight />
+          </button>
+        </div>
+        <Modes ids={b.prefs.quick} t={t} words={b.words} choose={choose} />
+      </div>
+      <div className="block">
+        <div className="sectionHead">
+          <h2>{t("Мои наборы", "My sets")}</h2>
+          <button className="link" onClick={() => nav(1, "*")}>
+            {t("Все наборы", "All sets")}
+            <ChevronRight />
+          </button>
+        </div>
+        <Sets b={b} t={t} open={(id) => nav(1, id)} short />
+      </div>
     </>
   );
 }

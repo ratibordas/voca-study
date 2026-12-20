@@ -696,10 +696,11 @@ export function Dictionary({
             <Search />
             <input
               type="search"
-              placeholder={t(
+              aria-label={t(
                 "Найти слово или перевод",
                 "Find word or translation",
               )}
+              placeholder={t("Слово или перевод", "Word or translation")}
               value={query}
               onChange={(e) => {
                 search(e.target.value);

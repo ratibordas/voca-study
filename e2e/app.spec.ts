@@ -90,17 +90,17 @@ test("personal layout, language and start page survive reload", async ({
   await page.getByTitle("Настройки", { exact: true }).click();
   await pick(page, "Размер текста", "130%");
   await pick(page, "Открывать при запуске", "Словарь");
-  await page.getByText("Главная и быстрый старт").click();
-  await page.getByTitle("Ниже", { exact: true }).first().click();
-  await page.getByLabel("Микс и цель").uncheck();
+  await page.getByText(/Упражнения быстрого старта/).click();
+  await page.getByRole("checkbox", { name: "Карточки", exact: true }).uncheck();
   await pick(page, "Язык интерфейса", "English");
   await page.keyboard.press("Escape");
   await page.reload();
   await expect(page.getByRole("searchbox")).toBeVisible();
   await page.getByRole("button", { name: "Home", exact: true }).click();
   await expect(page.locator("html")).toHaveCSS("font-size", "19.5px");
-  await expect(page.locator(".hero")).toHaveCount(0);
-  await expect(page.locator(".block").first()).toContainText("Quick start");
+  await expect(page.locator(".hero")).toBeVisible();
+  await expect(page.locator(".block").first()).toContainText("Daily mix");
+  await expect(page.locator(".tile")).toHaveCount(3);
 });
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });

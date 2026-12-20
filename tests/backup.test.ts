@@ -49,7 +49,10 @@ test("downgrade and reimport preserve optional extensions, schedules, progress a
   const result = prepare(JSON.stringify({ ...data, appVersion: "1.99.0" }));
   assert.equal(result.comparison, 1);
   assert.deepEqual(result.converted, JSON.parse(JSON.stringify(data)));
-  assert.deepEqual(prepare(JSON.stringify(result.converted)).converted, JSON.parse(JSON.stringify(data)));
+  assert.deepEqual(
+    prepare(JSON.stringify(result.converted)).converted,
+    JSON.parse(JSON.stringify(data)),
+  );
 });
 test("unknown schemas, bad metadata and invalid nested values fail before restoration", () => {
   for (const payload of [
@@ -80,4 +83,13 @@ test("unknown schemas, bad metadata and invalid nested values fail before restor
     ].map((x) => JSON.stringify(x)),
   ])
     assert.throws(() => prepare(payload));
+});
+import { readFileSync } from "node:fs";
+test("real 1.1 export carries both profiles, errors and program into the current release", () => {
+  const raw = readFileSync("tests/fixtures/v1.1.0.json", "utf8");
+  const { comparison, converted } = prepare(raw);
+  assert.equal(comparison, -1);
+  assert.deepEqual(converted, { ...JSON.parse(raw), appVersion: release });
+  assert.equal(converted.en.words[0].extra?.memory?.errors, 1);
+  assert.equal(converted.es.prefs.voice, "es-AR");
 });

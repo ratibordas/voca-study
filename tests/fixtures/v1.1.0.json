@@ -1,0 +1,182 @@
+{
+  "version": 2,
+  "lang": "en",
+  "since": 100,
+  "lastExport": 0,
+  "snooze": 0,
+  "en": {
+    "words": [
+      {
+        "example": "The journey takes two hours.",
+        "term": "journey",
+        "id": "w-0-0",
+        "ru": [
+          "путешествие",
+          "поездка"
+        ],
+        "sets": [
+          "pack-0"
+        ],
+        "stage": 1,
+        "due": 10000,
+        "extra": {
+          "memory": {
+            "attempts": 1,
+            "errors": 1,
+            "byKind": {
+              "recall": 1
+            },
+            "recent": [
+              {
+                "at": 10000,
+                "kind": "recall",
+                "mode": "cards",
+                "value": ""
+              }
+            ],
+            "card": {
+              "due": 70000,
+              "stability": 0.212,
+              "difficulty": 6.4133,
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 1,
+              "last_review": 10000
+            },
+            "asOf": 10000,
+            "probability": 1
+          }
+        }
+      }
+    ],
+    "sets": [
+      {
+        "name": "Путешествия",
+        "id": "pack-0",
+        "pack": 0
+      }
+    ],
+    "days": {},
+    "lessons": [],
+    "english": false,
+    "light": false,
+    "goal": 50,
+    "reminder": 7,
+    "prefs": {
+      "font": 100,
+      "start": 0,
+      "compact": false,
+      "still": false,
+      "order": [
+        "daily",
+        "quick",
+        "sets"
+      ],
+      "hidden": [],
+      "quick": [
+        "cards",
+        "choice",
+        "letters",
+        "audio"
+      ]
+    },
+    "extra": {
+      "program": {
+        "level": "A1",
+        "minutes": 10,
+        "focus": "reading",
+        "history": {
+          "2026-12-20": [
+            "reading"
+          ]
+        },
+        "start": 1
+      }
+    }
+  },
+  "es": {
+    "words": [
+      {
+        "example": "El viaje dura dos horas.",
+        "term": "viaje",
+        "id": "w-0-0",
+        "ru": [
+          "поездка",
+          "путь"
+        ],
+        "sets": [
+          "pack-0"
+        ],
+        "stage": 1,
+        "due": 10000,
+        "extra": {
+          "memory": {
+            "attempts": 1,
+            "errors": 1,
+            "byKind": {
+              "recall": 1
+            },
+            "recent": [
+              {
+                "at": 10000,
+                "kind": "recall",
+                "mode": "cards",
+                "value": ""
+              }
+            ],
+            "card": {
+              "due": 70000,
+              "stability": 0.212,
+              "difficulty": 6.4133,
+              "elapsed_days": 0,
+              "scheduled_days": 0,
+              "reps": 1,
+              "lapses": 0,
+              "learning_steps": 0,
+              "state": 1,
+              "last_review": 10000
+            },
+            "asOf": 10000,
+            "probability": 1
+          }
+        }
+      }
+    ],
+    "sets": [
+      {
+        "name": "Путешествия",
+        "id": "pack-0",
+        "pack": 0
+      }
+    ],
+    "days": {},
+    "lessons": [],
+    "english": false,
+    "light": false,
+    "goal": 50,
+    "reminder": 7,
+    "prefs": {
+      "font": 100,
+      "start": 0,
+      "compact": false,
+      "still": false,
+      "order": [
+        "daily",
+        "quick",
+        "sets"
+      ],
+      "hidden": [],
+      "quick": [
+        "cards",
+        "choice",
+        "letters",
+        "audio"
+      ],
+      "voice": "es-AR"
+    }
+  },
+  "appVersion": "1.1.0"
+}

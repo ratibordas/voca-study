@@ -10,7 +10,7 @@ import {
   type T,
 } from "./model";
 import { practice, type Session } from "./practice";
-import { library, storyQuiz, type Story } from "./library";
+import { readingLevel, library, storyQuiz, type Story } from "./library";
 import { courses } from "./lessons";
 import { argentina } from "./argentina";
 import { exam, readLesson, structures } from "./study";
@@ -311,16 +311,22 @@ export function Program({ p, run, nav }: View & { nav: (i: number) => void }) {
     </>
   );
 }
-export function Library({ p, run }: View) {
+export function Library({
+  p,
+  run,
+  initialStory,
+}: View & { initialStory?: string }) {
   const {
     t,
     b,
     data: { lang },
   } = p;
-  const [level, set] = useState(b.level || "A1"),
+  const [story, read] = useState<Story | undefined>(() =>
+    library(lang).find((x) => x.id === initialStory),
+  );
+  const [level, set] = useState(story?.level || readingLevel(b)),
     [term, find] = useState(""),
-    [fresh, filter] = useState(false),
-    [story, read] = useState<Story>();
+    [fresh, filter] = useState(false);
   const list = library(lang).filter(
     (x) =>
       (term

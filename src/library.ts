@@ -1,4 +1,4 @@
-import { levels, type Lang, type T } from "./model";
+import { levels, type Book, type Lang, type T } from "./model";
 import { shuffle, type Session, type Item } from "./practice";
 // Parallel miniatures. The headings are hidden during comprehension practice.
 const stories =
@@ -158,3 +158,9 @@ export function storyQuiz(l: Story, lang: Lang, t: T, audio = false): Session {
   if (audio) items.push({ mode: "hear", prompt: "", answers: [sentences[0]] });
   return { title: t("Чтение", "Reading") + " · " + l.level, lesson: l, items };
 }
+
+export const readingLevel = (b: Book) =>
+  b.extra?.program?.level ||
+  b.level ||
+  b.reports?.find((x) => x.exam === "placement")?.suggested ||
+  "A1";

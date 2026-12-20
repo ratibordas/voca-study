@@ -26,6 +26,8 @@ export function Art({ i }: { i: number }) {
     AlignLeft,
     Shuffle,
     Brain,
+    Languages,
+    Shuffle,
   ][i - 4];
   if (Icon)
     return (

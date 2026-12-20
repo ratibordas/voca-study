@@ -20,6 +20,8 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
   function toggle<T>(items: T[], x: T) {
     return items.includes(x) ? items.filter((y) => y !== x) : [...items, x];
   }
+  const extra = prefs.extra ?? {};
+  const nav = extra.nav ?? [0, 1, 2, 3, 4];
   const pinned = b.sets.filter((s) => s.pinned);
   return (
     <>
@@ -63,7 +65,7 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
         <Picker
           label={t("Открывать при запуске", "Start page")}
           value={prefs.start}
-          options={titles.map((x, i) => [i, x])}
+          options={titles.slice(0, 5).map((x, i) => [i, x])}
           change={(v) => patch({ start: +v })}
         />
       </label>
@@ -124,21 +126,23 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
         <h3>
           {names.quick} · {prefs.quick.length}/4
         </h3>
-        {modeIds.map((id) => (
-          <label className="row" key={id}>
-            <input
-              type="checkbox"
-              checked={prefs.quick.includes(id)}
-              disabled={
-                prefs.quick.includes(id)
-                  ? prefs.quick.length === 1
-                  : prefs.quick.length >= 4
-              }
-              onChange={() => patch({ quick: toggle(prefs.quick, id) })}
-            />
-            {modes(t)[id][0]}
-          </label>
-        ))}
+        {modeIds
+          .filter((id) => !["proof", "collocation"].includes(id))
+          .map((id) => (
+            <label className="row" key={id}>
+              <input
+                type="checkbox"
+                checked={prefs.quick.includes(id)}
+                disabled={
+                  prefs.quick.includes(id)
+                    ? prefs.quick.length === 1
+                    : prefs.quick.length >= 4
+                }
+                onChange={() => patch({ quick: toggle(prefs.quick, id) })}
+              />
+              {modes(t)[id][0]}
+            </label>
+          ))}
       </details>
       <details>
         <summary>
@@ -163,6 +167,45 @@ export function Preferences({ p, titles }: { p: Props; titles: string[] }) {
           </label>
         ))}
       </details>
+      <details>
+        <summary>{t("Панель навигации", "Navigation bar")}</summary>
+        {nav.map((v, i) => (
+          <label className="row" key={i}>
+            {i + 1}
+            <Picker
+              label={t("Раздел ", "Section ") + (i + 1)}
+              value={v}
+              options={titles.map((name, j) => [j, name])}
+              change={(n) => {
+                const next = [...nav],
+                  j = nav.indexOf(+n);
+                if (j >= 0) next[j] = v;
+                next[i] = +n;
+                patch({ extra: { ...extra, nav: next } });
+              }}
+            />
+          </label>
+        ))}
+      </details>
+      {(["autoTheme", "autoSpeak", "fullscreen"] as const).map((key, i) => (
+        <label className="row" key={key}>
+          <input
+            type="checkbox"
+            checked={!!extra[key]}
+            onChange={(e) =>
+              patch({ extra: { ...extra, [key]: e.target.checked } })
+            }
+          />
+          {
+            [
+              t("Тема системы", "System theme"),
+              t("Озвучивать после ответа", "Speak after answering"),
+              t("Занятие на весь экран", "Full-screen practice"),
+            ][i]
+          }
+        </label>
+      ))}
+      <small>Voca · {__VOCA_VERSION__}</small>
       <label className="row">
         <input
           type="checkbox"

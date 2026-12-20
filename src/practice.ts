@@ -1,3 +1,4 @@
+import { combination } from "./context";
 import { initial, norm, status, type Lang, type T, type Word } from "./model";
 import type { Lesson } from "./lessons";
 import { modes, type Mode } from "./modes";
@@ -16,6 +17,8 @@ function position(w: Word) {
 }
 export function eligible(m: Mode, w: Word) {
   if (["sentence", "phrase", "gap"].includes(m)) return isPhrase(w);
+  if (m === "proof") return /[a-záéíóúñ]{3}/i.test(w.term);
+  if (m === "collocation") return !!combination(w);
   if (m === "context") return position(w) >= 0;
   if (m === "letters") return w.term.length <= 32 && w.term.length > 1;
   return true;
@@ -35,6 +38,8 @@ export type Item = {
 };
 export type Session = {
   title: string;
+  plan?: string;
+  form?: string;
   items: Item[];
   lesson?: { id: string };
   exam?: import("./model").Report["exam"];
@@ -84,6 +89,24 @@ export function practice(
       answers: [w.term],
     });
     const native = { w, mode, prompt: w.term, answers: w.ru };
+    if (mode === "collocation") {
+      const { phrase, meaning } = combination(w)!;
+      return {
+        ...foreign(),
+        prompt: meaning,
+        answers: [phrase],
+        tokens: shuffle(phrase.split(/\s+/)),
+      };
+    }
+    if (mode === "proof") {
+      const i = w.term.search(/[a-záéíóúñ]{3}/i) + 1;
+      const replace = (x: string) =>
+        w.term.slice(0, i) + x + w.term.slice(i + 1);
+      return {
+        ...foreign(),
+        options: shuffle([w.term, replace(""), replace(w.term[i].repeat(2))]),
+      };
+    }
     if (mode === "type" || mode === "dictation") return foreign();
     if (mode === "cards" || mode === "translate") return native;
     if (mode === "missing")

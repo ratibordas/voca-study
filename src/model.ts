@@ -1,3 +1,5 @@
+import { exampleOf } from "./context";
+import { updateMemory, wordExtra, type Attempt } from "./memory";
 import { notify } from "./feedback";
 export const XP = 5;
 import { z } from "zod";
@@ -27,6 +29,7 @@ const term = z
 const word = z.object({
   id,
   term,
+  extra: wordExtra.optional(),
   star: z.boolean().optional(),
   example: z.string().max(400).optional(),
   ru: z
@@ -60,6 +63,41 @@ const report = z.object({
 export type Report = z.infer<typeof report>;
 const entries = z
   .object({
+    extra: z
+      .looseObject({
+        program: z
+          .object({
+            level: z.enum(levels),
+            focus: z.enum([
+              "balanced",
+              "words",
+              "grammar",
+              "reading",
+              "argentina",
+            ]),
+            minutes: z.union([z.literal(5), z.literal(10), z.literal(20)]),
+            start: count,
+            history: z.record(
+              z.string().regex(/^\d{4}-\d\d-\d\d$/),
+              z.array(id).max(12),
+            ),
+          })
+          .optional(),
+        awards: z
+          .array(
+            z.object({
+              id: z.string().max(150),
+              at: count,
+              title: z.string().max(220),
+              kind: z.enum(["set", "level", "lesson", "streak", "course"]),
+            }),
+          )
+          .max(2000)
+          .optional(),
+        skills: z.record(id, day).optional(),
+        tracks: z.record(id, z.array(id)).optional(),
+      })
+      .optional(),
     level: z.enum(["", ...levels]).optional(),
     reading: z.string().max(8000).optional(),
     words: z.array(word),
@@ -83,6 +121,18 @@ const entries = z
 import { modeIds } from "./modes";
 const block = z.enum(["daily", "quick", "sets"]);
 const preferences = z.object({
+  extra: z
+    .looseObject({
+      autoTheme: z.boolean().optional(),
+      autoSpeak: z.boolean().optional(),
+      fullscreen: z.boolean().optional(),
+      nav: z
+        .array(count.max(6))
+        .length(5)
+        .refine((a) => new Set(a).size === 5)
+        .optional(),
+    })
+    .optional(),
   voice: z.enum(["en-US", "en-GB", "es-ES", "es-AR", "es-MX"]).optional(),
   font: z.int().min(90).max(130),
   start: count.max(4),
@@ -121,6 +171,7 @@ const profile = entries.and(settings);
 export type Book = z.infer<typeof profile>;
 const current = z.object({
   version: z.literal(2),
+  appVersion: z.string().max(80).optional(),
   lang: z.enum(languages),
   en: profile,
   es: profile,
@@ -131,13 +182,15 @@ const current = z.object({
 const legacy = z
   .object({
     version: z.literal(1),
+    appVersion: z.string().max(80).optional(),
     lang: z.enum(languages),
     en: entries,
     es: entries,
   })
   .and(settings)
-  .transform(({ version, lang, en, es, ...options }) => ({
+  .transform(({ version, appVersion, lang, en, es, ...options }) => ({
     version: 2 as const,
+    appVersion,
     lang,
     en: { ...en, ...options },
     es: { ...es, ...structuredClone(options) },
@@ -161,7 +214,9 @@ function seed(lang: Lang): Book {
     p[3].split("\n").map((row, j) => {
       const [en, es, ru, exEn, exEs] = row.split("|");
       return {
-        example: lang === "en" ? exEn : exEs,
+        example:
+          (lang === "en" ? exEn : exEs) ??
+          exampleOf(lang, lang === "en" ? en : es),
         term: lang === "en" ? en : es,
         id: "w-" + i + "-" + j,
         ru: ru.split("/"),
@@ -212,10 +267,9 @@ export function streak(b: Book) {
   while (b.days[dateKey(shifted(-n - start))]?.right) n++;
   return n;
 }
-const minutes = [0, 10, 1440, 4320, 10080, 20160, 43200];
 const knownStage = 4;
 export function markKnown(w: Word, now = Date.now()) {
-  return { ...w, stage: knownStage, due: now + minutes[knownStage] * 60000 };
+  return { ...w, stage: knownStage, due: now + 7 * 86400000 };
 }
 export function status(w: Word, now = Date.now()) {
   if (!w.stage) return "new";
@@ -228,28 +282,40 @@ export const labels = (t: T) => ({
   due: t("Повторить", "Review"),
   known: t("Выучено", "Learned"),
 });
-export function grade(w: Word, correct: boolean, now = Date.now()): Word {
-  if (!correct) return { ...w, stage: 1, due: now };
-  if (w.due > now) return w;
-  const stage = Math.min(6, w.stage + 1);
-  return {
-    ...w,
-    stage,
-    due: now + minutes[stage] * 60000,
-  };
-}
+export const grade = (
+  w: Word,
+  correct: boolean,
+  now = Date.now(),
+  attempt?: Attempt,
+) => updateMemory(w, correct, now, attempt);
 export function record(
   b: Book,
   correct: boolean,
   wordId?: string,
   lesson?: string,
+  attempt?: Attempt,
 ): Book {
   const k = dateKey(),
     d = b.days[k] ?? { right: 0, total: 0 };
+  const skill = attempt && b.extra?.skills?.[attempt.mode];
   return {
     ...b,
+    extra: attempt
+      ? {
+          ...b.extra,
+          skills: {
+            ...b.extra?.skills,
+            [attempt.mode]: {
+              right: (skill?.right ?? 0) + Number(correct),
+              total: (skill?.total ?? 0) + 1,
+            },
+          },
+        }
+      : b.extra,
     words: wordId
-      ? b.words.map((w) => (w.id === wordId ? grade(w, correct) : w))
+      ? b.words.map((w) =>
+          w.id === wordId ? grade(w, correct, Date.now(), attempt) : w,
+        )
       : b.words,
     days: {
       ...b.days,

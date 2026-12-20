@@ -1740,3 +1740,106 @@ dialog::backdrop {
       max(14px, env(safe-area-inset-right));
   }
 }
+.heroStack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.heroStack > .hero {
+  flex: 1;
+}
+.medal {
+  padding: 6px 16px;
+  background: var(--panel);
+  border-radius: 18px;
+  color: var(--mint);
+}
+.shortcutsHome {
+  justify-content: flex-end;
+  gap: 20px;
+  margin: 0 0 12px;
+}
+.sortable {
+  position: relative;
+  transition:
+    opacity 0.2s,
+    outline 0.2s;
+}
+.sortable .grip {
+  position: absolute;
+  top: 8px;
+  left: -33px;
+  cursor: grab;
+  touch-action: none;
+  color: var(--muted);
+  width: 31px;
+  z-index: 2;
+}
+.sortable.moving {
+  opacity: 0.55;
+}
+.sortable.dropHere {
+  outline: 2px dashed var(--mint);
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+dialog.focused {
+  inset: 0;
+  margin: 0;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  padding: max(20px, env(safe-area-inset-top))
+    max(18px, calc((100vw - 760px) / 2)) max(30px, env(safe-area-inset-bottom));
+}
+.celebration {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 35%, #917ed63b, transparent 68%);
+}
+dialog input {
+  min-width: 0;
+}
+@media (max-width: 1240px) {
+  .sortable .grip {
+    left: -12px;
+    top: -13px;
+    border-radius: 12px;
+    background: var(--panel);
+    height: 32px;
+  }
+  .sortable .sectionHead {
+    padding-left: 21px;
+  }
+}
+@media (max-width: 600px) {
+  .shortcutsHome {
+    gap: 10px;
+    justify-content: space-evenly;
+  }
+  .shortcutsHome button {
+    font-size: 0.82rem;
+  }
+  .tools {
+    gap: 2px;
+  }
+  .tools .icon {
+    width: 34px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  .sortable .sectionHead {
+    padding-left: 18px;
+  }
+  .sortable .grip {
+    left: -9px;
+    top: -18px;
+  }
+  .shortcutsHome {
+    margin-bottom: 22px;
+  }
+}

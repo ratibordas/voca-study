@@ -87,7 +87,7 @@ for (const lang of languages) {
 test("every example includes its own word and lesson IDs are unique", () => {
   for (const lang of languages) {
     const examples = initial[lang].words.filter((w) => w.example);
-    assert.equal(examples.length, 48);
+    assert.equal(examples.length, 88);
     assert.deepEqual(
       examples.filter((w) => !eligible("context", w)).map((w) => w.term),
       [],

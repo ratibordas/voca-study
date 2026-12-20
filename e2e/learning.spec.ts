@@ -1,0 +1,68 @@
+import { test, expect } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  await page.goto("./");
+});
+test("plan, fullscreen and library in both profiles", async ({ page }) => {
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Моя программа");
+  await click("Чтение");
+  await click("Сохранить план");
+  await page.locator(".course").first().click();
+  await page.getByTitle("На весь экран").click();
+  await expect(page.locator("dialog.focused")).toBeVisible();
+  for (let i = 0; i < 3; i++) {
+    await click("Не знаю");
+    await click("Дальше");
+  }
+  await click("Готово");
+  await expect(page.getByText(/Сегодня · 1\/3/)).toBeVisible();
+  await page.reload();
+  await click("Моя программа");
+  await expect(page.getByText(/Сегодня · 1\/3/)).toBeVisible();
+  await click("Библиотека");
+  await expect(page.locator(".course")).toHaveCount(20);
+  await click("C1");
+  await page.getByRole("searchbox").fill("hindsight");
+  await expect(page.locator(".course")).toHaveCount(1);
+  await page.locator(".course").click();
+  await click("С диктантом");
+  await expect(page.locator("dialog .passage")).toBeVisible();
+  await click("×");
+  await click("Завершить");
+  await page.getByRole("combobox", { name: "Изучаемый язык" }).click();
+  await page.getByRole("option", { name: "🇪🇸 Испанский" }).click();
+  await click("Курсы");
+  await click("Все курсы");
+  await page.getByLabel("Только Аргентина").check();
+  await expect(page.locator(".course")).toHaveCount(18);
+  await click("C1");
+  await expect(page.locator(".course")).toHaveCount(2);
+});
+test("reorder, replace navigation and edit card fields", async ({ page }) => {
+  const daily = page.locator('[data-section="daily"]');
+  const quick = page.locator('[data-section="quick"]');
+  await daily.locator(".grip").dragTo(quick);
+  await expect(page.locator(".sortable").first()).toHaveAttribute(
+    "data-section",
+    "quick",
+  );
+  await page.getByTitle("Настройки", { exact: true }).click();
+  await page.getByText("Панель навигации").click();
+  await page.getByRole("combobox", { name: "Раздел 3" }).click();
+  await page.getByRole("option", { name: "Библиотека" }).click();
+  await page.getByLabel("Тема системы").check();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveClass(/light/);
+  await page.reload();
+  await expect(page.locator("nav")).toContainText("Библиотека");
+  await page.getByRole("button", { name: "Словарь", exact: true }).click();
+  await page.locator(".term").first().click();
+  await expect(page.getByLabel("Транскрипция")).not.toHaveValue("");
+  await page.getByLabel("Перевод примера").fill("Ехать два часа.");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await page.locator(".term").first().click();
+  await expect(page.getByLabel("Перевод примера")).toHaveValue(
+    "Ехать два часа.",
+  );
+});

@@ -1,3 +1,6 @@
+import { milestone, Celebration } from "./Milestones";
+import { exampleOf, contextFor } from "./context";
+import { Maximize, Minimize } from "lucide-react";
 import { score, finishLesson } from "./study";
 import { ReportCard } from "./ReportCard";
 
@@ -31,6 +34,9 @@ export function Quiz({
     lang = data.lang,
     done = i === items.length,
     answered = result !== null;
+  const [full, expand] = useState(!!b.prefs.extra?.fullscreen);
+  const [before, start] = useState(() => b.extra?.awards?.[0]?.id);
+  const award = b.extra?.awards?.[0];
   const root = useRef<HTMLDivElement>(null);
   const test = session.exam;
   useEffect(() => {
@@ -46,7 +52,7 @@ export function Quiz({
     if (listening) speak(w?.term ?? q.answers[0], lang, t, b.prefs.voice);
     return () => window.speechSynthesis?.cancel();
   }, [q]);
-  const timeoutAnswer = useEffectEvent(() => answer("", false));
+  const timeoutAnswer = useEffectEvent(() => answer("", false, true));
   useEffect(() => {
     if (m !== "sprint" || answered || exiting) return;
     // Pause while the learner is reading a selection or editing another card.
@@ -73,6 +79,7 @@ export function Quiz({
   function answer(
     value: string,
     correct = q.answers.some((a) => norm(a) === norm(value)),
+    timeout = false,
   ) {
     if (answered) return;
     const errors = correct ? wrong : [...wrong, q];
@@ -83,6 +90,7 @@ export function Quiz({
       correct,
       w?.id,
       !errors.length ? lesson?.id : undefined,
+      { mode: m, value, answer: q.answers[0], timeout },
     );
     if (lesson)
       book = finishLesson(
@@ -99,7 +107,18 @@ export function Quiz({
           30,
         ),
       };
+    book = milestone(b, book, session, lang, complete, !errors.length, t);
     if (!save(book)) return;
+    if (!test && b.prefs.extra?.autoSpeak) {
+      const phrase =
+        m === "collocation"
+          ? q.answers[0]
+          : (w?.term ??
+            (q.prompt.includes("_")
+              ? q.prompt.split("  (")[0].replace(/_+/, q.answers[0])
+              : q.answers[0]));
+      speak(phrase, lang, t, b.prefs.voice);
+    }
     miss(errors);
     if (test) {
       next(i + 1);
@@ -210,6 +229,7 @@ export function Quiz({
   });
   const title = session.title;
   const retry = (list: Item[]) => {
+    start(award?.id);
     setItems(list);
     miss([]);
     next(0);
@@ -223,7 +243,11 @@ export function Quiz({
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", bounce: 0.45 }}
           >
-            <Trophy size={60} color="#eda94e" />
+            {award && award.id !== before ? (
+              <Celebration award={award} b={b} t={t} lang={lang} />
+            ) : (
+              <Trophy size={60} color="#eda94e" />
+            )}
           </motion.div>
           <h1>
             {wrong.length
@@ -273,8 +297,16 @@ export function Quiz({
       </Modal>
     );
   return (
-    <Modal title={title} close={exit} wide>
+    <Modal title={title} close={exit} wide full={full}>
       <div className="row">
+        <button
+          className="icon"
+          title={t("На весь экран", "Full screen")}
+          aria-pressed={full}
+          onClick={() => expand(!full)}
+        >
+          {full ? <Minimize size={18} /> : <Maximize size={18} />}
+        </button>
         <progress max={items.length} value={i + Number(answered)} />
         <small>
           {i + 1} / {items.length}
@@ -534,10 +566,22 @@ export function Quiz({
     </Modal>
   );
   function Example() {
-    return w?.example ? (
+    if (!w) return null;
+    const example = w.example ?? exampleOf(lang, w.term);
+    const data = contextFor(lang, w.term, example);
+    return (
       <div>
-        {w.example} <Audio t={t} text={w.example} lang={lang} />
+        <small className="full">{w.extra?.ipa ?? data.ipa}</small>
+        {example && (
+          <>
+            {example} <Audio t={t} text={example} lang={lang} />
+          </>
+        )}
+        <small className="full">{w.extra?.exampleRu ?? data.exampleRu}</small>
+        <small className="full">
+          {w.extra?.collocations ?? data.collocations}
+        </small>
       </div>
-    ) : null;
+    );
   }
 }

@@ -1,3 +1,6 @@
+import { prepare, snapshot, release } from "./backup";
+import { exampleOf, contextFor } from "./context";
+import { recall, errorSummary } from "./memory";
 import { Picker } from "./Controls";
 import { notify, confirmAction, askName } from "./feedback";
 import { useMeanings } from "./lexicon";
@@ -15,7 +18,6 @@ import {
 } from "lucide-react";
 import { Audio, Modal } from "./ui";
 import {
-  schema,
   markKnown,
   status,
   key,
@@ -31,7 +33,7 @@ import { isPhrase } from "./practice";
 
 export function exportData(data: Props["data"], update: Props["update"]) {
   const next = { ...data, lastExport: Date.now(), snooze: 0 };
-  download(next);
+  download(snapshot(next));
   update(next);
 }
 export function Backup({
@@ -40,9 +42,15 @@ export function Backup({
   update,
   recovery = false,
 }: Props & { recovery?: boolean }) {
+  const [proposal, offer] = useState<ReturnType<typeof prepare>>();
   async function load(file: File) {
     try {
-      const next = schema.parse(JSON.parse(await file.text()));
+      const staged = prepare(await file.text());
+      if (staged.comparison !== 0 || staged.legacy) {
+        offer(staged);
+        return;
+      }
+      const next = staged.converted;
       if (
         (await confirmAction(
           t(
@@ -61,14 +69,66 @@ export function Backup({
     } catch {
       notify(
         t(
-          "Неверный файл Voca. Данные сохранены без изменений.",
-          "Invalid Voca file. No changes made.",
+          "Неверный файл Voca или неподдерживаемый формат. Данные сохранены без изменений.",
+          "Invalid Voca file or unsupported format. No changes made.",
         ),
       );
     }
   }
   return (
     <div className="row wrap">
+      {proposal && (
+        <Modal
+          title={t("Совместимость копии", "Backup compatibility")}
+          close={() => offer(undefined)}
+        >
+          <div className="stack">
+            <h3>
+              {proposal.source} → {release}
+            </h3>
+            <p>
+              {proposal.comparison > 0
+                ? t(
+                    "Файл из более новой версии. Перенесём совместимые данные. Незнакомые поля могут быть пропущены. Сохрани исходный файл.",
+                    "This file is newer. Compatible data will be restored. Unknown fields may be omitted. Keep the original file.",
+                  )
+                : t(
+                    "Обновим формат копии для этой версии. Новая статистика появится по мере занятий.",
+                    "Update this backup for this release. New statistics will fill in as you practise.",
+                  )}
+            </p>
+            <b>
+              EN · {proposal.converted.en.words.length} / ES ·{" "}
+              {proposal.converted.es.words.length}
+            </b>
+            <p>
+              {t(
+                "При восстановлении оба профиля и прогресс будут заменены. Исходный файл останется без изменений.",
+                "Restoring replaces both profiles and progress. Your source file stays unchanged.",
+              )}
+            </p>
+            {!recovery && (
+              <button onClick={() => download(snapshot(data))}>
+                {t("Скачать текущие данные", "Download current data")}
+              </button>
+            )}
+            <button onClick={() => download(proposal.converted)}>
+              {t("Скачать исправленную копию", "Download converted backup")}
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                if (update(proposal.converted)) location.reload();
+              }}
+            >
+              {t("Преобразовать и восстановить", "Convert and restore")}
+            </button>
+            <button onClick={() => offer(undefined)}>
+              {t("Отмена", "Cancel")}
+            </button>
+          </div>
+        </Modal>
+      )}
       {!recovery && (
         <button onClick={() => exportData(data, update)}>
           <Download />
@@ -140,7 +200,16 @@ export function Editor({
   } = p;
   const [term, set] = useState(word?.term ?? draft),
     [ru, translate] = useState(word?.ru ?? [""]),
-    [context, edit] = useState(word?.example || example);
+    [context, edit] = useState(
+      word?.example ?? (example || exampleOf(lang, word?.term ?? draft) || ""),
+    );
+  const hints = contextFor(lang, term, context),
+    mem = word?.extra?.memory;
+  const [details, changeDetails] = useState({
+    ipa: word?.extra?.ipa,
+    exampleRu: word?.extra?.exampleRu,
+    collocations: word?.extra?.collocations,
+  });
   const [sets, group] = useState(word?.sets ?? (current ? [current] : []));
   const [online, suggest] = useState<{ term: string; value: string }>(),
     [loading, wait] = useState(false);
@@ -199,6 +268,7 @@ export function Editor({
       ru: meanings,
       sets,
       example: context.trim(),
+      extra: { ...word?.extra, ...details },
     };
     if (
       save({
@@ -337,6 +407,71 @@ export function Editor({
             onChange={(e) => edit(e.target.value)}
           />
         </label>
+        <details open={!!word}>
+          <summary>
+            {t("Произношение и сочетания", "Pronunciation & usage")}
+          </summary>
+          {(["ipa", "collocations", "exampleRu"] as const).map((field, i) => (
+            <label key={field}>
+              {
+                [
+                  t("Транскрипция", "IPA"),
+                  t("Сочетание — перевод", "Phrase — translation"),
+                  t("Перевод примера", "Example translation"),
+                ][i]
+              }
+              <div className="row">
+                <input
+                  maxLength={i ? 500 : 240}
+                  value={details[field] ?? hints[field]}
+                  onChange={(e) =>
+                    changeDetails({ ...details, [field]: e.target.value })
+                  }
+                />
+                {i === 1 && (details[field] ?? hints[field]) && (
+                  <Audio
+                    text={(details[field] ?? hints[field]).split(" — ")[0]}
+                    lang={lang}
+                    t={t}
+                  />
+                )}
+              </div>
+            </label>
+          ))}
+          {context && (
+            <div className="row">
+              <Audio text={context} lang={lang} t={t} />
+              {context}
+            </div>
+          )}
+        </details>
+        {word && mem && (
+          <details>
+            <summary>
+              FSRS · {t("Ошибки", "Errors")} {mem.errors}/{mem.attempts}{" "}
+              {mem.card &&
+                " · " +
+                  t("Вспомню", "Recall") +
+                  " ≈ " +
+                  Math.round(100 * recall(word)) +
+                  "%"}
+            </summary>
+            {mem.card && (
+              <p>
+                {t("Устойчивость в днях", "Stability in days")} ·{" "}
+                {mem.card.stability.toFixed(1)} · {t("Сложность", "Difficulty")}{" "}
+                {mem.card.difficulty.toFixed(1)}/10
+              </p>
+            )}
+            <p>{errorSummary(word, t)}</p>
+            {mem.recent.map((x, i) => (
+              <small className="full" key={i}>
+                {new Date(x.at).toLocaleDateString()} · {x.mode} ·{" "}
+                {x.value || "—"}
+              </small>
+            ))}
+          </details>
+        )}
         <details>
           <summary>
             {t("Наборы", "Sets")} · {sets.length}

@@ -1,0 +1,10 @@
+Voca offline suggestion files en.json and es.json
+FreeDict+WikDict English–Russian and Spanish–Russian dictionaries 2026.11.26
+Maintainer and publisher Karl Bartel, WikDict https://www.wikdict.com/page/download
+Data from Wiktionary contributors https://www.wiktionary.org/ via DBnary http://kaiko.getalp.org/about-dbnary/
+Source files
+https://download.wikdict.com/dictionaries/tei/recommended/eng-rus.tei
+https://download.wikdict.com/dictionaries/tei/recommended/spa-rus.tei
+Changes by Voca: converted TEI to JSON, lowercased keys, removed stress marks, filtered and deduplicated translations, retained at most six per entry.
+Both the originals and these adaptations are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/

@@ -123,6 +123,11 @@ const block = z.enum(["daily", "quick", "sets"]);
 const preferences = z.object({
   extra: z
     .looseObject({
+      reminderTime: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .optional(),
+      reminderOff: z.string().max(10).optional(),
       autoTheme: z.boolean().optional(),
       autoSpeak: z.boolean().optional(),
       fullscreen: z.boolean().optional(),

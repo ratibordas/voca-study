@@ -1,3 +1,4 @@
+import { Install, Reminder, Update } from "./Install";
 import { prepare, snapshot, release } from "./backup";
 import { Program, Library } from "./Program";
 import { LayoutGrid, Compass, LibraryBig } from "lucide-react";
@@ -94,7 +95,12 @@ function App() {
   }, [b.light, b.english, b.prefs]);
   useEffect(() => {
     const timer = setInterval(() => reload((n) => n + 1), 30000);
-    return () => clearInterval(timer);
+    const refresh = () => reload((n) => n + 1);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
   useEffect(() => {
     if (
@@ -294,6 +300,9 @@ function App() {
             </div>
           </div>
         </header>
+        <div className="updateInfo">
+          <Update t={t} />
+        </div>
         <motion.main
           key={page + lang}
           data-tick={revision}
@@ -301,6 +310,7 @@ function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22 }}
         >
+          <Reminder p={p} start={() => nav(5)} />
           {reminderDue(data) && (
             <aside className="backupNotice row wrap">
               <HardDriveDownload />
@@ -460,6 +470,7 @@ function App() {
                   `Each correct answer earns ${XP} XP. One correct answer a day keeps the streak going.`,
                 )}
               </p>
+              <Install p={p} />
               <Preferences p={p} titles={titles} />
               <h3>{t("Резервная копия", "Backup")}</h3>
               <p>
@@ -644,5 +655,3 @@ document.addEventListener(
   true,
 );
 createRoot(document.getElementById("root")!).render(<App />);
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("./sw.js").catch(console.warn);

@@ -1,0 +1,18 @@
+{
+  "id": "/voca-study/",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Voca — English & Español",
+  "short_name": "Voca",
+  "description": "Словарь и занятия английским и испанским без обязательной сети.",
+  "lang": "ru",
+  "display": "standalone",
+  "theme_color": "#14141d",
+  "background_color": "#14141d",
+  "categories": ["education"],
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

@@ -251,7 +251,7 @@ export function Update({ t }: { t: T }) {
     const check = () => show(!!reg?.waiting);
     const found = () => reg?.installing?.addEventListener("statechange", check);
     navigator.serviceWorker
-      .register("./sw.js")
+      .register("./sw.js", { updateViaCache: "none" })
       .then((r) => {
         reg = r;
         check();

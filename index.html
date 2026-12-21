@@ -14,9 +14,87 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./voca.svg" />
     <title>Voca — English & Español</title>
+    <style>
+      #root:not(:empty) + #startup {
+        display: none;
+      }
+      #startup {
+        max-width: 28rem;
+        margin: 12vh auto;
+        padding: 24px;
+        color: #f6f4ff;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      #startup strong {
+        font-size: 26px;
+      }
+      #startup a:not([hidden]) {
+        display: block;
+        padding: 12px 0;
+        color: #80ebcf;
+      }
+    </style>
+    <script>
+      // A missing entry module cannot run React or register a worker.
+      window.addEventListener(
+        "error",
+        function (event) {
+          if (
+            event.target &&
+            event.target.matches &&
+            event.target.matches('script[type="module"][src]') &&
+            !location.pathname.endsWith("/start.html") &&
+            navigator.onLine
+          ) {
+            location.replace("./start.html?v=" + Date.now());
+          }
+        },
+        true,
+      );
+    </script>
   </head>
   <body style="margin: 0; background: #14141d">
     <div id="root"></div>
+    <section id="startup">
+      <strong>Voca</strong>
+      <p>Загрузка… / Loading…</p>
+      <div id="help" hidden>
+        <p>
+          Если запуск прервался, подключись к сети и открой резервную версию. Не
+          удаляй данные сайта.
+        </p>
+        <p lang="en">
+          If loading stalls, connect to the internet and open the recovery page.
+          Keep your site data.
+        </p>
+        <a id="retry" href="./start.html">Открыть Voca / Open Voca</a>
+        <a id="backup" hidden download="voca-original.json"
+          >Скачать данные / Download data</a
+        >
+      </div>
+    </section>
+    <script>
+      setTimeout(function () {
+        const root = document.getElementById("root");
+        if (root.hasChildNodes()) return;
+        document.querySelector("#startup p").textContent =
+          "Запуск затянулся / Still loading";
+        document.getElementById("help").hidden = false;
+        document.getElementById("retry").href = "./start.html?v=" + Date.now();
+        try {
+          const raw = localStorage.getItem("voca-study-v1");
+          if (raw !== null) {
+            const link = document.getElementById("backup");
+            link.href = URL.createObjectURL(
+              new Blob([raw], { type: "application/json" }),
+            );
+            link.hidden = false;
+          }
+        } catch {}
+      }, 5000);
+    </script>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

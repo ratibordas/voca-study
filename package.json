@@ -1,6 +1,6 @@
 {
   "name": "voca-study",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
     "dev": "vite",

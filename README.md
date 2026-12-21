@@ -1,60 +1,146 @@
-# Voca
+<h1 align="center"><img src="public/voca.svg" width="35" alt=""> Voca</h1>
 
-[Открыть Voca](https://ratibordas.github.io/voca-study/) · [Спецификация](openspec/specs/voca/spec.md) · [Правила и курсы](docs/lingualeo.md) · [Исследование](docs/research.md) · [Сравнение подходов](docs/methods.md)
+<p align="center">
+  <strong>English and Spanish for Russian speakers</strong><br>
+  Read a story, save a phrase with its original sentence, and practice it when it’s due.
+</p>
 
-Самостоятельная практика английского и испанского с переводом на русский. Переключатель под флагом меняет язык занятий. В настройках есть русский и английский интерфейсы, стартовый экран, размер текста, плотность словаря, анимация, цель в XP, настройка навигации и быстрые тренировки. У каждого языка свой словарь, уровень, настройки и прогресс. В «Произношении» можно выбрать США или Великобританию, Испанию, Аргентину или Мексику. Если нужного голоса нет, браузер может подставить другой. Микс включает уровни до выбранного включительно, свои наборы и просроченные слова.
+<p align="center">
+  <strong><a href="https://ratibordas.github.io/voca-study/">Open Voca</a></strong> ·
+  <a href="docs/guide.ru.md">По-русски</a> ·
+  <a href="#install-and-use-offline">Install</a> ·
+  <a href="#backups-and-recovery">Backups</a>
+</p>
 
-**Если после обновления пустой экран**, откройте [резервный вход](https://ratibordas.github.io/voca-study/start.html?v=1.2.3) в том же браузере. Скачайте JSON перед любыми действиями с данными сайта. [Как восстановить запуск](docs/releases/1.2.3.md).
+<picture>
+  <source media="(max-width: 540px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/mobile-dark.png">
+  <source media="(max-width: 540px)" srcset="docs/screenshots/mobile-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+  <img src="docs/screenshots/home-light.png" width="100%" alt="English dashboard with a daily practice session, a grammar lesson on “to be” and the next story, A new neighbour">
+</picture>
 
-## Релизы
+## Your first session
 
-| Версия | Что изменилось |
+[Open Voca in your browser](https://ratibordas.github.io/voca-study/). No account or installation is required. Your dictionary and progress stay in this browser.
+
+1. **Pick a language.** Use the flag in the top bar to switch between English and Spanish. Each has its own dictionary, progress and settings.
+2. **Choose your interface.** Voca opens in Russian. For English menus, tap the gear and choose **Язык интерфейса → English** in each profile. Word meanings and translation exercises use Russian.
+3. **Start a session.** Choose **Daily mix** for up to ten tasks, or open **My plan** to set a focus and a daily target of 5, 10 or 20 minutes. Unsure where to begin? Try **Courses → Check my level**.
+
+## Turn a sentence into a flashcard
+
+In the Spanish profile, open **Courses → Argentina → Una ronda de mate**. Sol has *yerba* and *agua caliente* (“hot water”) for her mate. You can learn the phrase without leaving the lesson.
+
+<p align="center">
+  <a href="docs/screenshots/select.png"><img src="docs/screenshots/select.png" width="32%" alt="Selecting agua caliente in a Spanish lesson opens the Save word menu"></a>
+  <a href="docs/screenshots/save.png"><img src="docs/screenshots/save.png" width="32%" alt="A dictionary card with the Russian meaning горячая вода and the original Spanish sentence"></a>
+  <a href="docs/screenshots/recall.png"><img src="docs/screenshots/recall.png" width="32%" alt="The flashcard shows the phrase, meaning, audio control and Again and Got it buttons"></a>
+</p>
+
+1. Select *agua caliente* with your mouse or a long press, then choose **Save word**.
+2. Enter *горячая вода* as the Russian meaning. Voca keeps the sentence as an example.
+3. Choose **Save & practice**. Recall the meaning, reveal the answer and rate it **Again** or **Got it**.
+
+Missed a word? It goes straight back into the review queue. After your first correct answer, it comes back in ten minutes. [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) schedules later reviews using your answer history.
+
+## What you can study
+
+The four-square menu opens every section, even if you’ve customized the navigation bar.
+
+| Section | What to try |
 | --- | --- |
-| [1.2.3](docs/releases/1.2.3.md) | Исправление пустого экрана при обновлении, проверка хешей и резервный запуск с выгрузкой JSON |
-| [1.2.2](docs/releases/1.2.2.md) | Виджеты «Моя программа» и «Библиотека» на главной с прогрессом и переходом к следующему заданию или тексту |
-| [1.2.1](docs/releases/1.2.1.md) | Фиксированная главная, исправления мобильных фильтров, импорта и нижней навигации |
-| [1.2.0](docs/releases/1.2.0.md) | Установка на устройство, состояние офлайн, безопасное обновление и ежедневное напоминание через календарь |
-| [1.1.0](docs/releases/1.1.0.md) | Персональная программа, 200 текстов, FSRS, карточки, курсы, прогресс и перенос JSON между версиями |
-| [1.0.0](https://github.com/ratibordas/voca-study/tree/ed73a075755805f9d5c39aa2d958d80edd572634) | Английский и испанский, два профиля, словари, тренировки, курсы, тесты, Аргентина и локальные бэкапы |
+| **Dictionary** | Start with 12 sets per language or make your own. Keep up to three Russian meanings, pronunciation, examples and common word combinations on one card. Select several entries to practice together. |
+| **Practice** | Choose from 18 modes, including sentence building, dictation, proofreading and timed sprints. Filter by set or practice only words due for review. |
+| **Library** | Read 100 short texts per language, 20 at each level. Pick a headline, fill in a gap or rebuild a sentence. To use your own text, paste up to 8,000 characters in **Practice**. |
+| **Courses** | Explore 74 English and 73 Spanish grammar topics, practice verb forms and work through everyday situations. |
+| **Argentina** | Learn how people use *vos*, share mate and navigate daily life in 18 Spanish lessons. Each lesson includes six words or expressions you can save as a set. |
+| **Progress** | See which mistakes recur, what’s due next and how your accuracy changes over time. |
 
-## Установка
+**Level checks** cover A1–C1 and are for self-assessment. The placement quiz has 30 questions. To pass a level test under **Courses → Tests**, answer at least 16 of 20 questions correctly. Scores exclude speaking, free writing and listening.
 
-В «Настройки → Установка и офлайн» сохраните JSON перед установкой. В Safari приложение с отдельной иконкой может иметь своё хранилище. При первом запуске подключитесь к сети, проверьте словари и статус готовности. В «Напоминание о занятии» выберите местное время. Для работы при закрытом приложении импортируйте .ics в календарь. [Инструкция и ограничения](docs/releases/1.2.0.md).
+<details>
+<summary>Keyboard shortcuts and typing tips</summary>
 
-## Занятия
+| Key | Action |
+| --- | --- |
+| Enter | Check your answer or continue |
+| Number keys | Choose an answer |
+| Space, then 1 or 2 | Reveal a flashcard, then rate it Again or Got it |
+| F2 | Play pronunciation when available |
+| Escape | Close the top dialog |
 
-На главной нажмите на заголовок виджета, чтобы открыть весь раздел. Название задания или текста под шкалой прогресса открывает его сразу.
+You can type answers or select tiles in the builders. Spanish accents matter. Capitalization and common punctuation are optional.
 
-- **Моя программа.** Выберите уровень, направление и примерное время. План подбирает задания каждый день. Для занятий без плана откройте тренировки.
-- **Библиотека.** На каждом уровне 20 коротких текстов на язык. Подберите заголовок, заполните пропуск, восстановите предложение или добавьте диктант. Выделение фрагмента открывает карточку.
-- **Настройки.** Кнопка с четырьмя квадратами открывает все разделы. Можно заменить любую из пяти вкладок, выбирать быстрые упражнения, включить системную тему, разворот занятия и озвучку после ответа.
+</details>
 
-- **Словарь.** 12 стартовых наборов на язык. Нажмите на запись, чтобы изменить её, выбрать до трёх переводов и сохранить пример. Для упражнения в контексте пример должен содержать точное вхождение слова. Отметьте записи флажками для совместной тренировки, переноса в набор или удаления. «Убрать из набора» сохраняет запись в словаре.
-- **Тренировки.** Выберите набор и длину занятия. Внизу есть работа с собственным текстом до 8 000 символов. Из него можно добавлять слова, восстанавливать порядок первых восьми предложений и собирать до 15 коротких предложений на слух. При вводе ответа важны испанские диакритические знаки. Регистр и обычные знаки препинания можно пропустить.
-- **Курсы.** В английском 74 грамматические темы, в испанском 73. Пять режимов включают выбор ответа, ввод, сборку, проверку целой фразы и смешанное закрепление. Доступны таблицы и тренировка форм 100 английских и 40 испанских глаголов. В каждом языке есть 10 ситуаций A1–C1. Текст можно скрыть для прослушивания. Развёрнутый ответ проверяет сам ученик. Для зачёта пройдите весь урок без ошибок. Раздел «Повторить» собирает ошибки и уроки, подошедшие к сроку.
-- **Аргентина.** В испанском профиле перейдите в «Курсы → 🇦🇷 Аргентина». Здесь 18 уроков с шестью словами или выражениями в каждом. Изучайте voseo, культуру мате, кухню, историю, праздники, жильё, транспорт, документы и права. Наборы добавляются по кнопке. Для реальных процедур сверяйтесь с первоисточниками внутри уроков.
-- **Оценка.** В «Курсы → Оценить уровень» доступны 30 вопросов. Первую ступень с результатом ниже 5 из 6 можно установить как стартовую. Для итогового теста откройте «Курсы → Тесты», выберите A1, A2, B1, B2 или C1. Для зачёта нужно 16 из 20. Последние 30 отчётов доступны в «Прогресс». Тесты Voca ориентировочные. Свободное письмо, речь и аудирование в балл не входят. Альтернативные материалы доступны на сайтах [Cambridge English](https://www.cambridgeenglish.org/test-your-english/general-english/) и [Instituto Cervantes](https://ave.cervantes.es/pruebe-los-cursos-de-espanol-en-linea-ave-global).
-- **Выделение.** Выделите английское или испанское выражение мышью или долгим касанием в учебном тексте. Откройте карточку или выберите «В словарь». После ввода перевода можно сразу потренироваться и вернуться на прежнее место.
-- **Клавиатура.** В конструкторах печатайте ответ либо выбирайте плитки. Enter проверяет или продолжает, Backspace исправляет ввод, цифры выбирают ответ, пробел открывает карточку, 1 и 2 оценивают её. F2 воспроизводит доступную озвучку, Escape закрывает верхнее окно.
-- **Повторение.** После первого верного ответа повторение назначается через 10 минут. Далее интервал рассчитывает FSRS с учётом истории карточки. Ранний повтор не повышает этап. После ошибки слово сразу попадает в очередь. Верный ответ приносит 5 XP. Один верный ответ за местный календарный день поддерживает серию.
+## Install and use offline
 
-Подробности программы см. в [обзоре A1–C1](docs/curriculum.md) и [материалах об Аргентине](docs/argentina.md).
+Open Voca online and wait for **Settings → Install & offline → Ready offline**. On iPhone or iPad, use **Share → Add to Home Screen** in Safari. On desktop or Android, choose the install option in your browser if available.
 
-## Хранение данных
+**Export your data before installing.** The Home Screen app on iOS can have separate storage. Open the installed app online once, check both language profiles and import your backup if needed.
 
-С версии 1.1 JSON содержит номер релиза `appVersion` и номер формата `version`. В словаре нажмите «Импорт». Для другой версии Voca предложит преобразовать копию, скачать результат отдельно или восстановить оба профиля. Отмена сохраняет текущие данные. При переносе из будущего релиза оставьте оригинал, поскольку незнакомые поля за пределами поддержанных расширений могут быть пропущены. Неизвестный формат блокирует замену. Восстановление целиком заменяет оба профиля. Перед ним скачайте текущую копию.
+- **Updates** download in the background while you use Voca online. When prompted, finish your lesson, close all Voca windows and reopen the app. You can also choose **Check for updates** under **Install & offline**.
+- **Audio** uses your device’s speech voices. Some need a connection. Install English or Spanish voices on your device for offline listening.
+- **Reminders** appear while Voca is open. For a daily alert when it’s closed, import the `.ics` file from **Settings → Study reminder** into your calendar.
 
-Приложение автоматически записывает изменения. В «Настройки → Резервная копия» выберите напоминание через 1, 3, 7, 14 или 30 дней либо отключите его. По умолчанию напоминание показывается через неделю в открытом приложении. Отсчёт общий от последнего запуска экспорта или первого старта версии 2. Можно отложить напоминание на сутки. Проверьте, что скачанный файл действительно появился на устройстве. Прежние копии Voca версии 1 импортируются с сохранением обоих словарей.
+## Backups and recovery
 
-Записи и прогресс хранятся в localStorage браузера. Регистрации, сервера приложения и автоматической синхронизации нет. При удалении данных сайта или закрытии приватной сессии можно потерять прогресс. Для переноса на другое устройство выберите «Словарь → Скачать JSON», затем «Импорт» на другом устройстве. Копия включает оба языка, пользовательские тексты и настройки. Импорт заменяет текущие данные после проверки и подтверждения. Сохраните старую копию перед импортом. Файлы содержат открытый текст.
+Voca saves changes in `localStorage`. There is no automatic sync between browsers or devices. Clearing site data or ending a private browsing session can erase your progress.
 
-После первого успешного заполнения кеша приложение открывается без сети. Закройте все его вкладки и снова откройте сайт, чтобы активировать загруженную новую версию. Озвучка зависит от голосов Web Speech API, некоторые голоса требуют подключения. Установите английский и испанский системные голоса для автономных занятий.
+- **Save a copy.** Choose **Dictionary → Export JSON**. One plain-text file includes both dictionaries, sets, saved texts, settings and progress. Keep it private. Set a reminder under **Settings → Backup**.
+- **Move to another device.** Choose **Dictionary → Import** there. **Restoring replaces both profiles.** Export the destination’s current data first.
+- **Move between versions.** Since 1.1, backups track the app release and file format separately. For compatible files from a different release, you can download a converted copy before restoring. Keep the original, especially when moving to an older release. Voca rejects unknown formats.
+- **Blank screen after an update?** Open the [recovery page](https://ratibordas.github.io/voca-study/start.html?v=1.2.3) online in the same browser profile. If startup stalls, look for **Download data** after five seconds. Save the file before taking any further steps. Keep your site data intact.
 
-Подсказки используют встроенные наборы и [локальные данные FreeDict + WikDict](public/dictionaries.txt) по CC BY-SA 4.0. Преобразование TEI описано в scripts/lexicon.py. Предложенный перевод можно исправить. Раздел «Перевести онлайн» только по нажатию отправляет введённое выражение в [MyMemory](https://mymemory.translated.net/terms-and-conditions) или открывает Google Translate. У MyMemory есть лимит и сервис может хранить текст.
+### Translation privacy
 
-## Разработка
+Suggestions come from the starter sets and local [FreeDict + WikDict dictionaries](public/dictionaries.txt). Only use **Translate online** if you’re comfortable sharing the phrase with [MyMemory](https://mymemory.translated.net/terms-and-conditions) or Google Translate. These services may retain the text.
 
-Для Node.js 22.17+ выполните `npm ci`, затем `npm run dev`. Команда `npm run check` запускает тесты, TypeScript и сборку в dist. Для браузерных проверок установите Microsoft Edge и запустите `npm run edge`. Для проверки Safari установите WebKit командой `npx playwright install webkit` и запустите `npm run webkit`. Перед выпуском пройдите [проверку Safari](docs/agent-notes.md#safari). Тесты используют изолированный профиль и локальную сборку с путём /voca-study/. Публикация выполняется через GitHub Actions после успешной проверки main.
+## Run locally
 
+Use Node.js 22.17 or later and npm. Voca is a static React and TypeScript app built with Vite. No API keys or backend are needed.
 
-Инструкции для последующих изменений находятся в [AGENTS.md](AGENTS.md). Локальные Git-хуки и их подключение описаны в [заметке для агентов](docs/agent-notes.md). Для проверки спецификации используйте `openspec validate voca --type spec --strict`.
+```sh
+git clone https://github.com/ratibordas/voca-study.git
+cd voca-study
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. To test offline behavior, run `npm run check` followed by `npx vite preview` and open the preview URL.
+
+<details>
+<summary>Tests and deployment</summary>
+
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Run unit tests, type-check the project and build the static site in `dist/` |
+| `npm run edge` | Run browser tests with Microsoft Edge installed |
+| `npx playwright install webkit` | Install Playwright’s WebKit engine |
+| `npm run webkit` | Run the same browser tests in WebKit |
+| `openspec validate voca --type spec --strict` | Validate the specification with the OpenSpec CLI |
+
+The browser suites use isolated profiles under `/voca-study/`. Follow the [Safari checklist](docs/agent-notes.md#safari) for native testing. GitHub Actions checks `main` and publishes `dist/` to GitHub Pages. Screenshots live under `docs/` and stay out of the offline download.
+
+See the [specification](openspec/specs/voca/spec.md), [project instructions](AGENTS.md) and [development notes](docs/agent-notes.md) for storage rules, optional hooks and release checks.
+
+</details>
+
+## Releases
+
+Select a version to read the full notes in Russian. The first release links to the original source tree.
+
+| Version | Highlights |
+| --- | --- |
+| [1.2.3](docs/releases/1.2.3.md) | Reliable startup after updates, file integrity checks and a recovery page with JSON export |
+| [1.2.2](docs/releases/1.2.2.md) | Home widgets for your next lesson and story |
+| [1.2.1](docs/releases/1.2.1.md) | Mobile layout fixes for filters, file import and navigation |
+| [1.2.0](docs/releases/1.2.0.md) | Installable app, offline status, update prompts and calendar reminders |
+| [1.1.0](docs/releases/1.1.0.md) | Personal plans, 200 texts, spaced repetition, expanded courses and backup conversion |
+| [1.0.0](https://github.com/ratibordas/voca-study/tree/ed73a075755805f9d5c39aa2d958d80edd572634) | English and Spanish profiles, vocabulary sets, practice, courses and assessments |
+
+## Sources and credits
+
+The offline English–Russian and Spanish–Russian dictionaries use FreeDict + WikDict data from Wiktionary contributors via DBnary. The dictionaries and their adaptations are licensed under CC BY-SA 4.0. See [attribution and changes](public/dictionaries.txt) and the [conversion script](scripts/lexicon.py).
+
+Background reading in Russian covers the [curriculum](docs/curriculum.md), [Argentina lessons](docs/argentina.md), [learning methods](docs/methods.md), [research](docs/research.md) and [course design](docs/lingualeo.md).
